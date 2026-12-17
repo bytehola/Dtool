@@ -15,6 +15,7 @@
 | [#335](https://github.com/baiy/Ctool/issues/335) | 浏览器 125% 缩放出现滚动条 | 已提供方案 | 新增 50%-200% 界面缩放设置 |
 | [#311](https://github.com/baiy/Ctool/issues/311) | ASCII NUL 被解析为空格 | 已验证 | 控制字符二进制/文本往返测试 |
 | [#328](https://github.com/baiy/Ctool/issues/328) | `-0` 补码计算错误 | 已修复 | 8/16 位原码、反码、补码测试 |
+| [#354](https://github.com/baiy/Ctool/issues/354) | AES 输出格式切换后丢失 | 已修复 | 加密工具持久化静态测试 + AES 真实页面 CDP 验证 |
 
 ## 说明
 

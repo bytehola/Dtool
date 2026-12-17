@@ -26,7 +26,7 @@
                     </Align>
                 </template>
             </Card>
-            <TextOutput
+            <TextOutput @success="action.save()"
                 v-model="action.current.output"
                 :allow="['hex']"
                 :content="output"

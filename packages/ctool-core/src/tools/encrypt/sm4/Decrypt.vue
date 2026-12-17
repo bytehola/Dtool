@@ -22,7 +22,7 @@
                 />
                 <HelpTip link="https://github.com/JuneAndGreen/sm-crypto"/>
             </Align>
-            <TextOutput
+            <TextOutput @success="action.save()"
                 v-model="action.current.output"
                 :allow="['base64','hex','text']"
                 :content="output"

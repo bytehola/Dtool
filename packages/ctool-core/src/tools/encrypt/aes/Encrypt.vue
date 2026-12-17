@@ -25,7 +25,7 @@
                     <HelpTip link="https://github.com/brix/crypto-js"/>
                 </template>
             </Tabs>
-            <TextOutput v-model="action.current.output" :allow="['base64','hex']" :content="output" :height="large"/>
+            <TextOutput @success="action.save()" v-model="action.current.output" :allow="['base64','hex']" :content="output" :height="large"/>
         </Align>
     </HeightResize>
 </template>

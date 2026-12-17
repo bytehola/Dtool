@@ -10,7 +10,7 @@
                 />
             </div>
             <Display :position="'top-right'" toggle>
-                <TextOutput v-model="action.current.output" :allow="['base64','hex']" :content="output" :height="large"/>
+                <TextOutput @success="action.save()" v-model="action.current.output" :allow="['base64','hex']" :content="output" :height="large"/>
                 <template #extra>
                     <Select :size="'small'" v-model="action.current.algName" :options="algNames"/>
                 </template>

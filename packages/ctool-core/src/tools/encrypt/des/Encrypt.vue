@@ -29,7 +29,7 @@
                     <HelpTip link="https://github.com/brix/crypto-js"/>
                 </template>
             </Tabs>
-            <TextOutput
+            <TextOutput @success="action.save()"
                 v-model="action.current.output"
                 :allow="['base64','hex']"
                 :content="output"

@@ -85,6 +85,12 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - Release 中的 ZTools ZIP SHA-256：`c5e300d17ccdf7801bc7ad5fa036201724a3958ed63b6758774d07f0c132c3ff`
 - 两个宿主编译发布包均已从 Release 重新下载并通过 ZIP 完整性测试。
 
+## 2.11.1 开发验证
+
+- 品牌、Issue、Release、隐私和扩展清单链接已切换到 `bytehola/Ctool`。
+- `main` 提交 `0f5ee96` 的 Check 和 build 工作流均成功。
+- CI Artifact 已按 `2.11.1` 生成，尚未创建新的正式 Tag 或 Release。
+
 ## 未完成的验证
 
 `_release/ctool_utools.zip` 仍需要在 uTools 开发者工具中手动导入，并验证：

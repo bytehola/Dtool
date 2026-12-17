@@ -6,7 +6,7 @@
 
 **在线体验**：https://ctool-plus.nidhogglab.top/
 
-使用过程中的任何问题或需要新工具，欢迎提交 [Issue](https://github.com/nidhogg1024/Ctool/issues)
+使用过程中的任何问题或需要新工具，欢迎提交 [Issue](https://github.com/bytehola/Ctool/issues)
 
 ## 相比原版的增强
 
@@ -57,7 +57,7 @@ https://ctool-plus.nidhogglab.top/
 
 ### 桌面客户端（macOS / Windows）
 
-- [点击下载](https://github.com/nidhogg1024/Ctool/releases)
+- [点击下载](https://github.com/bytehola/Ctool/releases)
 
 > **macOS 用户注意**：首次打开可能提示"已损坏，无法打开"，这是因为应用未经 Apple 付费签名。请在终端执行以下命令后重新打开：
 >
@@ -79,15 +79,15 @@ https://ctool-plus.nidhogglab.top/
 - [微软 Edge 应用商店](https://microsoftedge.microsoft.com/addons/detail/cihekagpnnadjjplgljkmkpcfiopfplc)
 - [火狐 Firefox 应用商店](https://addons.mozilla.org/zh-CN/firefox/addon/ctool/)
 
-> 增强版浏览器扩展可从 [Releases](https://github.com/nidhogg1024/Ctool/releases) 下载 zip 文件手动加载
+> 增强版浏览器扩展可从 [Releases](https://github.com/bytehola/Ctool/releases) 下载 zip 文件手动加载
 
 ### uTools
 
 可从当前 Release 下载 `ctool_utools.zip`，也可以运行以下命令在本地生成：
 
 ```bash
-CTOOL_VERSION=2.11.0 pnpm run build
-CTOOL_VERSION=2.11.0 pnpm --filter ctool-adapter-utools run platform-release
+CTOOL_VERSION=2.11.1 pnpm run build
+CTOOL_VERSION=2.11.1 pnpm --filter ctool-adapter-utools run platform-release
 ```
 
 生成的文件位于 `_release/ctool_utools.zip`。解压后在 uTools 开发者工具中导入其中的 `plugin.json`，安装为本地插件。
@@ -103,8 +103,8 @@ CTOOL_VERSION=2.11.0 pnpm --filter ctool-adapter-utools run platform-release
 ZTools 与 uTools 使用相近的插件规范。本项目生成独立的 `ctool_ztools.zip`：
 
 ```bash
-CTOOL_VERSION=2.11.0 pnpm run build
-CTOOL_VERSION=2.11.0 pnpm --filter ctool-adapter-ztools run platform-release
+CTOOL_VERSION=2.11.1 pnpm run build
+CTOOL_VERSION=2.11.1 pnpm --filter ctool-adapter-ztools run platform-release
 ```
 
 解压后通过 ZTools 的开发者模式加载目录。ZTools 兼容目前仍属于实验性功能，需要在对应客户端完成实际导入验证。

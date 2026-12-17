@@ -28,7 +28,7 @@ export type Translate = (key: string) => string;
 export const primaryFeature: UtoolsFeature = {
     code: "ctool",
     explain: "程序开发常用工具（增强版）",
-    cmds: ["ctool", "ctool plus", "程序开发常用工具"],
+    cmds: ["ctool", "ctools", "ctool plus", "ctools-plus", "程序开发常用工具"],
 };
 
 export const releaseFeatures: UtoolsFeature[] = [primaryFeature];
@@ -47,25 +47,39 @@ const getFeatureExplanation = (feature: FeatureInterface, translate: Translate):
     return `${feature.tool.isSimple() ? "" : translate(`tool_${feature.tool.name}`) + " - "}${translate(`tool_${feature.tool.name}_${feature.name}`)}`;
 };
 
+const normalizeCommands = (commands: string[]): string[] => {
+    return [...new Set(
+        commands
+            .map(command => command.trim().toLowerCase())
+            .filter(command => command !== ""),
+    )];
+};
+
+export const buildFeatureCommands = (feature: FeatureInterface, translate: Translate): string[] => {
+    const featureExplanation = getFeatureExplanation(feature, translate);
+    const localizedFeature = translate(`tool_${feature.tool.name}_${feature.name}`);
+    const keywordCommands = translate(`tool_${feature.tool.name}_${feature.name}_keywords`)
+        .split(",");
+
+    // uTools 当前最多使用每个功能的前 5 个字符串指令。先放功能名称，再补充实际搜索词。
+    return normalizeCommands([
+        featureExplanation,
+        feature.tool.name,
+        feature.name,
+        localizedFeature,
+        ...keywordCommands,
+        translate(`tool_${feature.tool.name}`),
+        feature.tool.isSimple() ? `ctool-${feature.tool.name}` : `ctool-${feature.tool.name}-${feature.name}`,
+    ]).slice(0, 5);
+};
+
 export const buildAllFeatureItems = (translate: Translate): FeatureItem[] => {
     const features: FeatureItem[] = [];
     tools.forEach(tool => {
         tool.features.forEach(feature => {
             features.push({
                 feature,
-                cmds: [
-                    ...(
-                        new Set([
-                            tool.name,
-                            feature.name,
-                            tool.isSimple() ? `ctool-${tool.name}` : `ctool-${tool.name}-${feature.name}`,
-                            translate(`tool_${tool.name}`),
-                            translate(`tool_${tool.name}_${feature.name}`),
-                            ...translate(`tool_${tool.name}_${feature.name}_keywords`).split(","),
-                            `${tool.isSimple() ? "" : translate(`tool_${tool.name}`) + " - "}${translate(`tool_${tool.name}_${feature.name}`)}`,
-                        ].map(item => item.trim().toLowerCase()).filter(item => item !== ""))
-                    ),
-                ],
+                cmds: buildFeatureCommands(feature, translate),
             });
         });
     });

@@ -16,8 +16,9 @@
         <template #extra>
             <Align>
                 <Button :size="'small'" @click="save" :text="$t('main_ui_save')" type="primary"/>
+                <Button :size="'small'" @click="enableSearch" :text="$t('main_utools_keyword_enable_search')"/>
                 <Button :size="'small'" @click="enableAll" :text="$t('main_utools_keyword_enable_all')"/>
-                <Button :size="'small'" @click="restoreDefaults" :text="$t('main_utools_keyword_restore_default')" type="danger"/>
+                <Button :size="'small'" @click="keepMainOnly" :text="$t('main_utools_keyword_main_only')" type="danger"/>
             </Align>
         </template>
     </Card>
@@ -48,7 +49,7 @@ const getFeatures = () => {
 
 let items = $ref(getFeatures())
 
-const itemsKey = Object.keys(items)
+const itemsKey = $computed(() => Object.keys(items))
 
 const runFeatureAction = (action: () => void) => {
     try {
@@ -79,8 +80,12 @@ const save = () => {
     })
     runFeatureAction(() => runtime.setFeatures(features))
 }
-const restoreDefaults = () => {
+const keepMainOnly = () => {
     runFeatureAction(() => runtime.resetFeatures())
+}
+
+const enableSearch = () => {
+    runFeatureAction(() => runtime.enableSearchFeatures())
 }
 
 const enableAll = () => {

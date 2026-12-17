@@ -83,7 +83,20 @@ https://ctool-plus.nidhogglab.top/
 
 ### uTools
 
-从当前 fork 的 [GitHub Releases](https://github.com/nidhogg1024/Ctool/releases) 下载 `ctool_utools.zip`，解压后在 uTools 开发者工具中导入其中的 `plugin.json`，安装为本地插件。
+可从当前 Release 下载 `ctool_utools.zip`，也可以运行以下命令在本地生成：
+
+```bash
+CTOOL_VERSION=2.11.0 pnpm run build
+CTOOL_VERSION=2.11.0 pnpm --filter ctool-adapter-utools run platform-release
+```
+
+生成的文件位于 `_release/ctool_utools.zip`。解压后在 uTools 开发者工具中导入其中的 `plugin.json`，安装为本地插件。
+
+首次启动会建立全部功能的搜索入口，并保持与原版 Ctool 接近的关键词匹配范围。设置页支持以下模式：
+
+- **启用全部搜索**：所有功能均可通过关键词搜索，不启用输入内容识别。
+- **启用全部（含内容识别）**：额外启用时间戳、IP、Unicode 和二维码内容匹配。
+- **仅保留主入口**：适合觉得入口过多、只希望搜索 `ctool` 或 `ctools` 的场景。
 
 ## 开发
 

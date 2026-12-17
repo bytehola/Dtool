@@ -1,6 +1,7 @@
 import { getTool, tools } from "ctool-config";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+    buildAllFeatureItems,
     buildContentTriggerFeatures,
     buildLegacyDynamicFeatures,
     legacyMainFeature,
@@ -46,9 +47,14 @@ const createUtoolsEnvironment = (initialFeatures: DynamicFeature[] = []) => {
     return { features, utools };
 };
 
-const createInitializer = () => {
+const createInitializer = (featureConfigurationMode: string | null = "minimal") => {
+    const storedValues = new Map<string, unknown>();
+    if (featureConfigurationMode) {
+        storedValues.set("utools_feature_configuration_mode", featureConfigurationMode);
+    }
     const storage = {
-        setNoVersion: vi.fn(),
+        get: vi.fn((key: string, defaultValue: unknown) => storedValues.get(key) ?? defaultValue),
+        setNoVersion: vi.fn((key: string, value: unknown, _expiry: number) => storedValues.set(key, value)),
     };
     return {
         initializer: {
@@ -60,6 +66,7 @@ const createInitializer = () => {
 };
 
 const allToolFeatures = tools.flatMap(tool => tool.features);
+const featureConfigurationModeKey = "utools_feature_configuration_mode";
 
 afterEach(() => {
     vi.unstubAllGlobals();
@@ -70,18 +77,38 @@ describe("uTools keyword defaults", () => {
         expect(releaseFeatures).toEqual([{
             code: "ctool",
             explain: "程序开发常用工具（增强版）",
-            cmds: ["ctool", "ctool plus", "程序开发常用工具"],
+            cmds: ["ctool", "ctools", "ctool plus", "ctools-plus", "程序开发常用工具"],
         }]);
     });
 
-    it("does not create dynamic features on first install", () => {
+    it("enables every searchable feature on first install without content triggers", () => {
         const { features, utools } = createUtoolsEnvironment();
-        const { initializer } = createInitializer();
+        const { initializer, storage } = createInitializer(null);
+
+        runtime.initialize(initializer as any);
+
+        expect(features.size).toBe(allToolFeatures.length);
+        expect([...features.keys()].some(code => code.endsWith("-content"))).toBe(false);
+        expect(utools.setFeature).toHaveBeenCalledTimes(allToolFeatures.length);
+        expect(utools.removeFeature).not.toHaveBeenCalled();
+        expect(storage.setNoVersion)
+            .toHaveBeenCalledWith(featureConfigurationModeKey, "search", 0);
+    });
+
+    it("keeps every generated feature within the uTools five-command limit", () => {
+        const featureItems = buildAllFeatureItems(translate);
+
+        expect(featureItems).toHaveLength(allToolFeatures.length);
+        expect(featureItems.every(item => item.cmds.length > 0 && item.cmds.length <= 5)).toBe(true);
+    });
+
+    it("preserves a minimal configuration across later launches", () => {
+        const { features, utools } = createUtoolsEnvironment();
+        const { initializer } = createInitializer("minimal");
 
         runtime.initialize(initializer as any);
 
         expect(features.size).toBe(0);
-        expect(utools.getFeatures).not.toHaveBeenCalled();
         expect(utools.setFeature).not.toHaveBeenCalled();
         expect(utools.removeFeature).not.toHaveBeenCalled();
     });
@@ -96,19 +123,22 @@ describe("uTools keyword defaults", () => {
                 cmds: [`legacy-${index}`],
             }));
             const { features, utools } = createUtoolsEnvironment(existingFeatures);
-            const { initializer } = createInitializer();
+            const { initializer, storage } = createInitializer(null);
 
             runtime.initialize(initializer as any);
 
             expect([...features.values()]).toEqual(existingFeatures);
-            expect(utools.getFeatures).not.toHaveBeenCalled();
             expect(utools.setFeature).not.toHaveBeenCalled();
             expect(utools.removeFeature).not.toHaveBeenCalled();
+            expect(storage.setNoVersion)
+                .toHaveBeenCalledWith(featureConfigurationModeKey, "custom", 0);
         },
     );
 
     it("enables every text entry and the four opt-in content triggers", () => {
         const { features } = createUtoolsEnvironment();
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
 
         runtime.enableAllFeatures();
 
@@ -132,6 +162,8 @@ describe("uTools keyword defaults", () => {
 
     it("keeps content triggers enabled when saving text keywords", () => {
         const { features } = createUtoolsEnvironment();
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
         runtime.enableAllFeatures();
         const contentFeatureCodes = buildContentTriggerFeatures(translate).map(feature => feature.code);
 
@@ -146,7 +178,7 @@ describe("uTools keyword defaults", () => {
             .toEqual(["manual-keyword"]);
     });
 
-    it("restores the minimal default only after an explicit action", () => {
+    it("restores minimal mode only after an explicit action", () => {
         const managedFeatures: DynamicFeature[] = [
             ...buildLegacyDynamicFeatures(translate).slice(0, 2),
             {...legacyMainFeature, cmds: ["manually-changed-main"]},
@@ -160,6 +192,8 @@ describe("uTools keyword defaults", () => {
             cmds: [{type: "over", label: "manual"}],
         };
         const { features } = createUtoolsEnvironment([...managedFeatures, unmanagedFeature]);
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
 
         runtime.resetFeatures();
 
@@ -169,6 +203,8 @@ describe("uTools keyword defaults", () => {
     it("skips writes when the requested keyword configuration is unchanged", () => {
         const existingFeature = buildLegacyDynamicFeatures(translate)[0];
         const { utools } = createUtoolsEnvironment([existingFeature]);
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
 
         runtime.setFeatures([{
             feature: allToolFeatures[0],
@@ -195,6 +231,8 @@ describe("uTools keyword defaults", () => {
             cmds: ["manual"],
         };
         const { features, utools } = createUtoolsEnvironment([existingFeature, unmanagedFeature]);
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
         utools.setFeature
             .mockImplementationOnce((feature: DynamicFeature) => {
                 features.set(feature.code, cloneFeature(feature));
@@ -218,6 +256,8 @@ describe("uTools keyword defaults", () => {
             cmds: ["manual"],
         };
         const { features, utools } = createUtoolsEnvironment([...existingFeatures, unmanagedFeature]);
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
         utools.removeFeature
             .mockImplementationOnce((code: string) => features.delete(code))
             .mockImplementationOnce(() => false);
@@ -230,6 +270,8 @@ describe("uTools keyword defaults", () => {
 
     it("treats a successful API response with an incomplete read-back as a failure", () => {
         const { features, utools } = createUtoolsEnvironment();
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
         utools.setFeature.mockImplementationOnce(() => undefined);
 
         expect(() => runtime.setFeatures([
@@ -242,6 +284,8 @@ describe("uTools keyword defaults", () => {
     it("reports a rollback failure instead of claiming success", () => {
         const existingFeatures = buildLegacyDynamicFeatures(translate).slice(0, 2);
         const { features, utools } = createUtoolsEnvironment(existingFeatures);
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
         utools.removeFeature
             .mockImplementationOnce((code: string) => features.delete(code))
             .mockImplementationOnce(() => false);

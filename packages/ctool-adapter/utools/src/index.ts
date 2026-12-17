@@ -6,6 +6,7 @@ import {
     FeatureInterface,
     tools,
     Initializer,
+    Storage,
 } from "ctool-config";
 import storageUtools from "./storage";
 import {
@@ -32,6 +33,23 @@ export {
 const $t = (key: string, locale?: "zh_CN" | "en"): string => {
     // @ts-ignore
     return window["$t"](key, [], locale);
+};
+
+type FeatureConfigurationMode = "minimal" | "search" | "all" | "custom";
+
+const FEATURE_CONFIGURATION_MODE_KEY = "utools_feature_configuration_mode";
+let featureConfigurationStorage: Storage | null = null;
+
+const saveFeatureConfigurationMode = (mode: FeatureConfigurationMode): void => {
+    featureConfigurationStorage?.setNoVersion(FEATURE_CONFIGURATION_MODE_KEY, mode, 0);
+};
+
+const readFeatureConfigurationMode = (): FeatureConfigurationMode | null => {
+    return featureConfigurationStorage?.get<FeatureConfigurationMode | null>(
+        FEATURE_CONFIGURATION_MODE_KEY,
+        null,
+        false,
+    ) || null;
 };
 
 const setDynamicFeature = (feature: UtoolsFeatureSnapshot): void => {
@@ -167,6 +185,42 @@ const replaceDynamicFeatures = (
     }
 };
 
+const hasManagedFeatures = (features: UtoolsFeatureSnapshot[]): boolean => {
+    return features.some(feature => isCustomizeFeatureCode(feature.code)
+        || isContentTriggerFeatureCode(feature.code)
+        || isLegacyMainFeature(feature));
+};
+
+const buildSearchFeatures = (): UtoolsFeatureSnapshot[] => {
+    return buildAllFeatureItems($t).map(item => toCustomizeFeature(item, $t));
+};
+
+const buildAllManagedFeatures = (): UtoolsFeatureSnapshot[] => {
+    return [
+        ...buildSearchFeatures(),
+        ...buildContentTriggerFeatures($t),
+    ];
+};
+
+const replaceManagedFeatures = (nextFeatures: UtoolsFeatureSnapshot[]): void => {
+    replaceDynamicFeatures(
+        feature => isCustomizeFeatureCode(feature.code)
+            || isContentTriggerFeatureCode(feature.code)
+            || isLegacyMainFeature(feature),
+        nextFeatures,
+    );
+};
+
+const enableSearchFeatures = (): void => {
+    replaceManagedFeatures(buildSearchFeatures());
+    saveFeatureConfigurationMode("search");
+};
+
+const enableAllManagedFeatures = (): void => {
+    replaceManagedFeatures(buildAllManagedFeatures());
+    saveFeatureConfigurationMode("all");
+};
+
 export const runtime = new (class implements PlatformRuntime {
     name = "utools";
 
@@ -187,6 +241,22 @@ export const runtime = new (class implements PlatformRuntime {
     }
 
     initialize(initializer: Initializer) {
+        featureConfigurationStorage = initializer.storage();
+        const configuredMode = readFeatureConfigurationMode();
+        const existingFeatures = getDynamicFeatures();
+
+        if (configuredMode === null) {
+            if (hasManagedFeatures(existingFeatures)) {
+                saveFeatureConfigurationMode("custom");
+            } else {
+                enableSearchFeatures();
+            }
+        } else if (configuredMode === "search" && !hasManagedFeatures(existingFeatures)) {
+            enableSearchFeatures();
+        } else if (configuredMode === "all" && !hasManagedFeatures(existingFeatures)) {
+            enableAllManagedFeatures();
+        }
+
         window.utools.onPluginEnter(({ code, type, payload }) => {
             window.utools.showMainWindow();
             if (!code.includes("ctool-")) {
@@ -243,29 +313,31 @@ export const runtime = new (class implements PlatformRuntime {
     }
 
     resetFeatures() {
-        replaceDynamicFeatures(
-            feature => isCustomizeFeatureCode(feature.code)
-                || isContentTriggerFeatureCode(feature.code)
-                || isLegacyMainFeature(feature),
-            [],
-        );
+        replaceManagedFeatures([]);
+        saveFeatureConfigurationMode("minimal");
+    }
+
+    enableSearchFeatures() {
+        const currentFeatures = this.getFeatures();
+        const features = buildAllFeatureItems($t).map(({ feature, cmds }) => ({
+            feature,
+            cmds: [...new Set([...cmds, ...(currentFeatures.get(feature) || [])])].slice(0, 5),
+        }));
+        replaceManagedFeatures(features.map(item => toCustomizeFeature(item, $t)));
+        saveFeatureConfigurationMode("search");
     }
 
     enableAllFeatures() {
         const currentFeatures = this.getFeatures();
         const features = buildAllFeatureItems($t).map(({ feature, cmds }) => ({
             feature,
-            cmds: [...new Set([...cmds, ...(currentFeatures.get(feature) || [])])],
+            cmds: [...new Set([...cmds, ...(currentFeatures.get(feature) || [])])].slice(0, 5),
         }));
-        replaceDynamicFeatures(
-            feature => isCustomizeFeatureCode(feature.code)
-                || isContentTriggerFeatureCode(feature.code)
-                || isLegacyMainFeature(feature),
-            [
-                ...features.map(item => toCustomizeFeature(item, $t)),
-                ...buildContentTriggerFeatures($t),
-            ],
-        );
+        replaceManagedFeatures([
+            ...features.map(item => toCustomizeFeature(item, $t)),
+            ...buildContentTriggerFeatures($t),
+        ]);
+        saveFeatureConfigurationMode("all");
     }
 
     setFeatures(features: FeatureItem[]) {
@@ -275,5 +347,6 @@ export const runtime = new (class implements PlatformRuntime {
                 .filter(({cmds}) => cmds.length > 0)
                 .map(item => toCustomizeFeature(item, $t)),
         );
+        saveFeatureConfigurationMode("custom");
     }
 });

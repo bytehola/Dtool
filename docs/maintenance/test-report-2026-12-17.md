@@ -85,6 +85,15 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - Release 中的 ZTools ZIP SHA-256：`c5e300d17ccdf7801bc7ad5fa036201724a3958ed63b6758774d07f0c132c3ff`
 - 两个宿主编译发布包均已从 Release 重新下载并通过 ZIP 完整性测试。
 
+### v2.11.1
+
+- 发布地址：<https://github.com/bytehola/Ctool/releases/tag/v2.11.1>
+- 发布资产：14 个，额外包含 `SHA256SUMS`。
+- Tauri JS 与 Rust 版本已对齐，四个桌面平台构建全部成功。
+- Release 中全部资产已使用 `sha256sum -c SHA256SUMS` 校验通过。
+- uTools SHA-256：`50bc8588693f656a3ad02441347d8a007be7ffdaecf8b123358796ddfc144a3a`
+- ZTools SHA-256：`36d9a8eb5ada5b769d3961679d79192e2e5b88dba8e48027a8159cd9eb63b936`
+
 ## 2.11.1 开发验证
 
 - 品牌、Issue、Release、隐私和扩展清单链接已切换到 `bytehola/Ctool`。

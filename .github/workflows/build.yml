@@ -64,6 +64,9 @@ jobs:
                   pnpm --filter ctool-adapter-utools run platform-release
                   pnpm --filter ctool-adapter-ztools run platform-release
 
+            - name: Verify host artifacts
+              run: pnpm run verify:packages
+
             - name: Upload host packages
               uses: actions/upload-artifact@v7
               with:

@@ -107,6 +107,13 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - 合并后的 `main` 提交 `ae14fbe` 通过前端检查和 Rust 编译检查。
 - Tauri JS 包同步升级到 `@tauri-apps/api 2.13.0`、CLI `2.13.1`、plugin-shell `2.6.0`，与 Rust crate 的 major/minor 版本对齐。
 
+### 宿主发布包自动校验
+
+- 新增 `pnpm run verify:packages`。
+- 自动检查 uTools/ZTools ZIP 完整性、插件版本、`main`、`logo`、`preload`、静态功能指令数量和宿主专属字段。
+- 输出两个发布包的 SHA-256。
+- build-ctool-core 工作流在打包后自动执行该校验。
+
 ## 未完成的验证
 
 `_release/ctool_utools.zip` 仍需要在 uTools 开发者工具中手动导入，并验证：

@@ -14,6 +14,9 @@
 - `serde` 1.0.228 → 1.0.230。
 - `serde_json` 1.0.149 → 1.0.157。
 - `tauri-plugin-shell` 2.3.5 → 2.6.0。
+- `@tauri-apps/api` 2.10.1 → 2.13.0。
+- `@tauri-apps/cli` 2.10.0 → 2.13.1。
+- `@tauri-apps/plugin-shell` 2.3.5 → 2.6.0。
 - 新增 Tauri Rust 依赖的 `cargo check --locked` CI 校验。
 
 ## 2.11.0 - 2026-12-17

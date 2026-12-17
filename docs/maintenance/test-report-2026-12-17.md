@@ -96,6 +96,7 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - 已合并 `serde` 1.0.230、`serde_json` 1.0.157 和 `tauri-plugin-shell` 2.6.0。
 - Check 工作流新增 `rust-check`，在生成 Tauri 配置后执行 `cargo check --locked`。
 - 合并后的 `main` 提交 `ae14fbe` 通过前端检查和 Rust 编译检查。
+- Tauri JS 包同步升级到 `@tauri-apps/api 2.13.0`、CLI `2.13.1`、plugin-shell `2.6.0`，与 Rust crate 的 major/minor 版本对齐。
 
 ## 未完成的验证
 

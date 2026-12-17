@@ -1,0 +1,20 @@
+# 上游 Issue 覆盖情况
+
+该表记录当前维护版本已经验证或修复的上游 `baiy/Ctool` Issue。
+
+| Issue | 主题 | 当前状态 | 验证方式 |
+|---|---|---|---|
+| [#304](https://github.com/baiy/Ctool/issues/304) | uTools 首次运行不跳转 | 已覆盖 | 88 个动态功能冷启动路由测试 |
+| [#350](https://github.com/baiy/Ctool/issues/350) | uTools 关键词不跳转 | 已覆盖 | 动态功能 code 路由测试 |
+| [#385](https://github.com/baiy/Ctool/issues/385) | uTools 概率不直达功能 | 已覆盖 | 随机 `_t` 参数与全量路由测试 |
+| [#396](https://github.com/baiy/Ctool/issues/396) | uTools 冷启动未应用工具 | 已覆盖 | 全量动态功能路由测试 |
+| [#345](https://github.com/baiy/Ctool/issues/345) | URL 解码把 `+` 变为空格 | 已验证 | Base64、百分号编码和多字节 UTF-8 测试 |
+| [#426](https://github.com/baiy/Ctool/issues/426) | JSON 转 Text 时纯中文解析失败 | 已有回归测试 | `Serialize.formJson("你好\n世界")` |
+| [#431](https://github.com/baiy/Ctool/issues/431) | 无法输入时间戳 | 已验证 | Unix 秒时间戳转换测试 |
+| [#433](https://github.com/baiy/Ctool/issues/433) | macOS 无法粘贴时间戳 | 已验证 | `1767196800` 转换测试 |
+| [#335](https://github.com/baiy/Ctool/issues/335) | 浏览器 125% 缩放出现滚动条 | 已提供方案 | 新增 50%-200% 界面缩放设置 |
+
+## 说明
+
+- “已验证”表示当前实现已经满足 Issue 描述，并有自动化测试或明确代码路径。
+- “已覆盖”表示现有修复通过新增回归测试锁定，避免后续修改重新引入问题。

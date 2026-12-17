@@ -4,6 +4,7 @@ import {
     buildAllFeatureItems,
     buildContentTriggerFeatures,
     buildLegacyDynamicFeatures,
+    getStringCommands,
     legacyMainFeature,
     releaseFeatures,
     runtime,
@@ -102,6 +103,31 @@ describe("uTools keyword defaults", () => {
         expect(featureItems.every(item => item.cmds.length > 0 && item.cmds.length <= 5)).toBe(true);
     });
 
+    it("adds an exact keyword match for search terms beyond the five string commands", () => {
+        const keywordTranslate = (key: string) => key.endsWith("_keywords")
+            ? "md5,sha1,sha256,sha512,sm3"
+            : translate(key);
+        const hashFeature = buildLegacyDynamicFeatures(keywordTranslate)
+            .find(feature => feature.code === "ctool-hash-hash-customize");
+        const keywordMatch = (hashFeature?.cmds as {type: string, match?: string}[])
+            .find(command => command.type === "regex");
+
+        expect(keywordMatch?.match).toContain("sha512");
+        expect(keywordMatch?.match).toContain("sm3");
+    });
+
+    it("escapes slashes in keyword match expressions", () => {
+        const keywordTranslate = (key: string) => key.endsWith("_keywords")
+            ? "a,b,c,d,e,ARM/HEX"
+            : translate(key);
+        const armFeature = buildLegacyDynamicFeatures(keywordTranslate)
+            .find(feature => feature.code === "ctool-arm-hexToArm-customize");
+        const keywordMatch = (armFeature?.cmds as {type: string, match?: string}[])
+            .find(command => command.type === "regex");
+
+        expect(keywordMatch?.match).toContain("arm\\/hex");
+    });
+
     it("preserves a minimal configuration across later launches", () => {
         const { features, utools } = createUtoolsEnvironment();
         const { initializer } = createInitializer("minimal");
@@ -174,8 +200,8 @@ describe("uTools keyword defaults", () => {
 
         expect(features.size).toBe(1 + contentFeatureCodes.length);
         expect(contentFeatureCodes.every(code => features.has(code))).toBe(true);
-        expect(features.get(`ctool-${allToolFeatures[0].getKey()}-customize`)?.cmds)
-            .toEqual(["manual-keyword"]);
+        expect((features.get(`ctool-${allToolFeatures[0].getKey()}-customize`)?.cmds as unknown[])[0])
+            .toBe("manual-keyword");
     });
 
     it("restores minimal mode only after an explicit action", () => {
@@ -208,7 +234,7 @@ describe("uTools keyword defaults", () => {
 
         runtime.setFeatures([{
             feature: allToolFeatures[0],
-            cmds: existingFeature.cmds as string[],
+            cmds: getStringCommands(existingFeature.cmds),
         }]);
 
         expect(utools.setFeature).not.toHaveBeenCalled();
@@ -319,4 +345,27 @@ describe("uTools keyword defaults", () => {
             );
         },
     );
+
+    it("does not treat a keyword regex match as tool input", () => {
+        const { utools } = createUtoolsEnvironment();
+        const { initializer, storage } = createInitializer();
+        runtime.initialize(initializer as any);
+        const onPluginEnter = utools.onPluginEnter.mock.calls[0][0];
+
+        onPluginEnter({
+            code: "ctool-hash-hash-customize",
+            type: "regex",
+            payload: "sha512",
+        });
+
+        expect(storage.setNoVersion).not.toHaveBeenCalledWith(
+            "_temp_input_storage",
+            "sha512",
+            10,
+        );
+        expect(initializer.push).toHaveBeenCalledWith(
+            getTool("hash").getFeature("hash").getRouter(),
+            expect.objectContaining({_t: expect.any(String)}),
+        );
+    });
 });

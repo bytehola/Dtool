@@ -25,6 +25,7 @@ export {
     buildAllFeatureItems,
     buildContentTriggerFeatures,
     buildLegacyDynamicFeatures,
+    getStringCommands,
     legacyMainFeature,
     primaryFeature,
     releaseFeatures,
@@ -275,7 +276,7 @@ export const runtime = new (class implements PlatformRuntime {
 
             const query: Record<string, string> = {};
             // 输入框数据写入临时存储
-            if (["over", "regex"].includes(type) && payload !== "") {
+            if (isContentTriggerFeatureCode(code) && ["over", "regex"].includes(type) && payload !== "") {
                 initializer.storage().setNoVersion("_temp_input_storage", payload, 10);
             }
             // 设置功能搜索关键字

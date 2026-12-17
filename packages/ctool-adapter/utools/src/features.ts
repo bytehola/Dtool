@@ -55,13 +55,18 @@ const normalizeCommands = (commands: string[]): string[] => {
     )];
 };
 
-export const buildFeatureCommands = (feature: FeatureInterface, translate: Translate): string[] => {
+const escapeRegExp = (value: string): string => {
+    return value
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        .replaceAll("/", "\\/");
+};
+
+const buildFeatureSearchTerms = (feature: FeatureInterface, translate: Translate): string[] => {
     const featureExplanation = getFeatureExplanation(feature, translate);
     const localizedFeature = translate(`tool_${feature.tool.name}_${feature.name}`);
     const keywordCommands = translate(`tool_${feature.tool.name}_${feature.name}_keywords`)
         .split(",");
 
-    // uTools 当前最多使用每个功能的前 5 个字符串指令。先放功能名称，再补充实际搜索词。
     return normalizeCommands([
         featureExplanation,
         feature.tool.name,
@@ -70,7 +75,12 @@ export const buildFeatureCommands = (feature: FeatureInterface, translate: Trans
         ...keywordCommands,
         translate(`tool_${feature.tool.name}`),
         feature.tool.isSimple() ? `ctool-${feature.tool.name}` : `ctool-${feature.tool.name}-${feature.name}`,
-    ]).slice(0, 5);
+    ]);
+};
+
+export const buildFeatureCommands = (feature: FeatureInterface, translate: Translate): string[] => {
+    // uTools 当前最多使用每个功能的前 5 个字符串指令。先放功能名称，再补充实际搜索词。
+    return buildFeatureSearchTerms(feature, translate).slice(0, 5);
 };
 
 export const buildAllFeatureItems = (translate: Translate): FeatureItem[] => {
@@ -107,11 +117,27 @@ export const isContentTriggerFeatureCode = (code: string): boolean => {
 };
 
 export const toCustomizeFeature = ({ feature, cmds }: FeatureItem, translate: Translate): UtoolsFeature => {
+    const normalizedStringCommands = new Set(normalizeCommands(cmds));
+    const extraSearchTerms = buildFeatureSearchTerms(feature, translate)
+        .filter(term => !normalizedStringCommands.has(term));
+    const explanation = getFeatureExplanation(feature, translate);
+
     return {
         code: `ctool-${feature.getKey()}-customize`,
-        explain: getFeatureExplanation(feature, translate),
+        explain: explanation,
         platform: ["darwin", "win32", "linux"],
-        cmds,
+        cmds: [
+            ...cmds,
+            ...(
+                extraSearchTerms.length > 0
+                    ? [{
+                        type: "regex" as const,
+                        label: explanation,
+                        match: `/^(?:${extraSearchTerms.map(escapeRegExp).join("|")})$/i`,
+                    }]
+                    : []
+            ),
+        ],
     };
 };
 
@@ -120,10 +146,10 @@ export const buildLegacyDynamicFeatures = (translate: Translate): UtoolsFeature[
 };
 
 export const getStringCommands = (cmds: unknown): string[] => {
-    if (!Array.isArray(cmds) || cmds.some(item => typeof item !== "string")) {
+    if (!Array.isArray(cmds)) {
         return [];
     }
-    return cmds;
+    return cmds.filter((item): item is string => typeof item === "string");
 };
 
 export const isLegacyMainFeature = (feature: UtoolsFeatureSnapshot): boolean => {

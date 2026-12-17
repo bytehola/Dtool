@@ -2,7 +2,7 @@
     <div class="ctool-notice">
         <div class="ctool-notice-list-item" :style="props.center ? {justifyContent:`center`} : {}">
             <Icon name="message" :size="14"/>
-            <Link @click="openUrl('https://github.com/nidhogg1024/Ctool/issues')">{{ $t('main_ui_issues') }}</Link>
+            <Link @click="openUrl('https://github.com/bytehola/Ctool/issues')">{{ $t('main_ui_issues') }}</Link>
         </div>
     </div>
 </template>

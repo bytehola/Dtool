@@ -1,9 +1,9 @@
 <template>
     <Align class="ctool-github" gap="none">
-        <span class="ctool-github-name" @click="openUrl(`https://github.com/nidhogg1024/Ctool`)">
+        <span class="ctool-github-name" @click="openUrl(`https://github.com/bytehola/Ctool`)">
             <Icon name="github" :size="12"/> <strong>Ctool Plus</strong>
         </span>
-        <span class="ctool-github-star" v-if="star > 0" @click="openUrl(`https://github.com/nidhogg1024/Ctool`)">
+        <span class="ctool-github-star" v-if="star > 0" @click="openUrl(`https://github.com/bytehola/Ctool`)">
             {{ `${star}`.replace(/(\d)(?=(\d{3})+$)/g, "$1,") }}
         </span>
     </Align>
@@ -21,7 +21,7 @@ let star = $ref(storage.get<number>(CACHE_NAME) || 0)
 
 onMounted(() => {
     if (star === 0) {
-        axios({url: 'https://api.github.com/repos/nidhogg1024/Ctool'}).then(({data}) => {
+        axios({url: 'https://api.github.com/repos/bytehola/Ctool'}).then(({data}) => {
             const count = data.stargazers_count ? parseInt(data.stargazers_count) : 0
             if (count > 0) {
                 star = count

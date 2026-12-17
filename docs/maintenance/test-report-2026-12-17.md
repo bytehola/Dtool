@@ -1,0 +1,65 @@
+# 测试记录（2026-12-17）
+
+## 测试环境
+
+- Node.js：`26.14.0`
+- pnpm：`12.29.0`
+- 构建版本：`2.11.0`
+- 浏览器：独立无界面 Google Chrome 实例
+
+## 自动化测试
+
+- `pnpm run test`：23 个测试文件、338 个测试全部通过。
+- `pnpm run check`：TypeScript 与 Vue 类型检查通过。
+- `pnpm run lint`：0 errors，188 个既有 warning。
+- `git diff --check`：无空白或补丁格式错误。
+
+## SQL 参数填充端到端测试
+
+通过 Chrome DevTools Protocol 在真实构建页面中进入 SQL 参数填充工具，输入 Issue #44 的原始 SQL：
+
+```sql
+select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d where d.id = ?;
+```
+
+参数：
+
+```text
+1645512743732000029(String)
+```
+
+页面输出：
+
+```sql
+select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d where d.id = '1645512743732000029';
+```
+
+结论：`REGEXP` 字符串中的两个问号保持不变，只替换了真实占位符。
+
+## uTools 功能生成测试
+
+- 88 个工具功能均生成唯一动态入口。
+- 每个功能不超过 5 个字符串指令。
+- 扩展关键词正则均可正常编译。
+- `zh_CN` 和 `en` 的全部声明关键词均能被匹配。
+- 88 个动态功能 code 均能跳转到声明的工具路由。
+- 关键词正则匹配不会误写入工具输入内容。
+
+## 构建与发布包
+
+- 生产构建通过。
+- uTools ZIP 压缩完整性检查通过。
+- 资源文件：264 个。
+- `main`、`logo` 均存在。
+- 发布包已移除 `development` 字段。
+- SHA-256：`33f659847996348dadead6a5700a738d32880d8693c8ab75a489fcb76348e27e`
+
+## 未完成的验证
+
+`_release/ctool_utools.zip` 仍需要在 uTools 开发者工具中手动导入，并验证：
+
+- 首次启动是否注册完整搜索入口。
+- 搜索任意关键词是否返回对应工具。
+- “仅保留主入口”等配置切换是否持久保存。
+
+当前自动化测试受 macOS 辅助功能和 uTools 单实例机制限制，无法直接操作现有 uTools 图形界面。

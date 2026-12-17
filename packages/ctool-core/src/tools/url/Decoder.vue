@@ -8,8 +8,8 @@
 </template>
 
 <script lang="ts" setup>
-import decodeUriComponent from "decode-uri-component";
 import {useAction, initialize} from "@/store/action"
+import {decodeUrlComponent} from "./util"
 
 const action = useAction(await initialize({
     input: ""
@@ -21,7 +21,7 @@ const output = $computed(() => {
     }
     try {
         action.save()
-        return decodeUriComponent(action.current.input)
+        return decodeUrlComponent(action.current.input)
     } catch (e) {
         return $error(e)
     }

@@ -72,7 +72,8 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 ## GitHub Actions
 
 - `Check Ctool`：成功，Lint、342 个测试和类型检查全部通过。
-- `build-ctool-core`：构建和 `gh-pages` 分支发布成功。
+- `build-ctool-core`：构建、uTools/ZTools 打包和 `gh-pages` 分支发布成功。
+- CI 产物：`ctool-host-packages`，包含 uTools 与 ZTools ZIP，约 13.8 MB。
 - 当前私有仓库计划不支持启用 GitHub Pages，因此 `https://bytehola.github.io/Ctool/` 暂不可访问。
 
 ## 未完成的验证

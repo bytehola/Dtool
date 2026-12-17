@@ -13,6 +13,8 @@
 | [#431](https://github.com/baiy/Ctool/issues/431) | 无法输入时间戳 | 已验证 | Unix 秒时间戳转换测试 |
 | [#433](https://github.com/baiy/Ctool/issues/433) | macOS 无法粘贴时间戳 | 已验证 | `1767196800` 转换测试 |
 | [#335](https://github.com/baiy/Ctool/issues/335) | 浏览器 125% 缩放出现滚动条 | 已提供方案 | 新增 50%-200% 界面缩放设置 |
+| [#311](https://github.com/baiy/Ctool/issues/311) | ASCII NUL 被解析为空格 | 已验证 | 控制字符二进制/文本往返测试 |
+| [#328](https://github.com/baiy/Ctool/issues/328) | `-0` 补码计算错误 | 已修复 | 8/16 位原码、反码、补码测试 |
 
 ## 说明
 

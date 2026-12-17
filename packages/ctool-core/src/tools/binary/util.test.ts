@@ -67,6 +67,16 @@ describe("binary/util", () => {
         });
     });
 
+    describe("generate - 负零", () => {
+        it.each(["trueForm", "inverse", "complement"] as const)(
+            "%s 保持为零值",
+            type => {
+                expect(generate("-0", 8, type)).toBe("00000000");
+                expect(generate("-000", 16, type)).toBe("0000000000000000");
+            },
+        );
+    });
+
     describe("generate - 异常输入", () => {
         it("非数字输入抛异常", () => {
             expect(() => generate("abc", 8, "trueForm")).toThrow("input error");

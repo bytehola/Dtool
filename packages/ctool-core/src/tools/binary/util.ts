@@ -41,6 +41,10 @@ class Transform {
         return BigInt(`${this.isNegative() ? `-` : ``}${this.getNumberString()}`)
     }
 
+    private isNegativeNonZero() {
+        return this.isNegative() && this.number() !== 0n;
+    }
+
     check() {
         if (this.getNumberString() === "0") {
             return;
@@ -55,16 +59,14 @@ class Transform {
     }
 
     trueForm() {
-        const two = (this.isNegative() ? -1n * this.number() : this.number()).toString(2);
-        if (!this.isNegative()) {
-            return toFixed(two, this.length, 0);
-        }
-        return toFixed(two, this.length, 1);
+        const negative = this.isNegativeNonZero();
+        const two = (negative ? -1n * this.number() : this.number()).toString(2);
+        return toFixed(two, this.length, negative ? 1 : 0);
     }
 
     inverse() {
         const trueForm = this.trueForm();
-        if (!this.isNegative()) {
+        if (!this.isNegativeNonZero()) {
             return trueForm;
         }
         let data = '';
@@ -81,7 +83,7 @@ class Transform {
 
     complement() {
         const trueForm = this.trueForm();
-        if (!this.isNegative()) {
+        if (!this.isNegativeNonZero()) {
             return trueForm;
         }
         return toFixed(

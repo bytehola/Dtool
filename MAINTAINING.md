@@ -10,7 +10,7 @@
 - 本地维护分支：`main`
 - 当前远端仓库：<https://github.com/bytehola/Ctool>（私有）
 - 本地 `upstream` 远程：`nidhogg1024/Ctool`
-- 当前开发版本：`2.11.2`
+- 当前开发版本：`2.11.3`
 
 > 当前 GitHub 账户计划不支持私有仓库启用 Pages。构建工作流会更新 `gh-pages` 分支，但线上 Pages 需要将仓库设为公开或改用其他静态托管服务。
 

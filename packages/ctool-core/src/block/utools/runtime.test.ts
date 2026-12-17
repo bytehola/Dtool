@@ -368,4 +368,28 @@ describe("uTools keyword defaults", () => {
             expect.objectContaining({_t: expect.any(String)}),
         );
     });
+
+    it("routes every generated feature code to its declared tool route", () => {
+        const { utools } = createUtoolsEnvironment();
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
+        const onPluginEnter = utools.onPluginEnter.mock.calls[0][0];
+
+        for (const feature of allToolFeatures) {
+            initializer.push.mockClear();
+            onPluginEnter({
+                code: `ctool-${feature.getKey()}-customize`,
+                type: "text",
+                payload: "keyword",
+            });
+
+            expect(initializer.push, feature.getKey()).toHaveBeenCalledWith(
+                feature.getRouter(),
+                expect.objectContaining({
+                    keyword: "keyword",
+                    _t: expect.any(String),
+                }),
+            );
+        }
+    });
 });

@@ -132,6 +132,17 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - 内容入口进入 `time/timestamp` 时写入临时输入并保留随机 `_t` 参数。
 - 解压最终 `ctool_utools.zip` 后由真实 Chrome 加载，页面包含首页、哈希工具和 `sha512` 操作项。
 
+### v2.11.2 Draft Release
+
+- 标签：`v2.11.2`，提交 `410620d`。
+- 发布工作流：<https://github.com/bytehola/Ctool/actions/runs/50102626284>
+- 工作流成功完成浏览器扩展、uTools/ZTools、macOS arm64/x64、Windows、Linux 和 SHA256SUMS 作业。
+- Draft Release 共 14 个资产，全部资产通过 `shasum -a 256 -c SHA256SUMS`。
+- Draft uTools ZIP SHA-256：`9adbfdbfe07e4ef453df1f8d97362129de4bda95be715ca6328e9768028ca752`
+- Draft ZTools ZIP SHA-256：`f1642879aa440cf2c23a3c3a28fa896cb2e1951b5897106ac1d5de2f60d4fade`
+- Draft uTools ZIP 已重新下载、解压并通过真实 Chrome 渲染验证。
+- 当前保持 draft，尚未正式公开，等待 uTools 人工导入验证。
+
 ## 未完成的验证
 
 `_release/ctool_utools.zip` 仍需要在 uTools 开发者工具中手动导入，并验证：

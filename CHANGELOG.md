@@ -9,6 +9,13 @@
 - PKGBUILD 的版本查询更新为当前 GitHub Release。
 - 保留原项目、nidhogg1024 和当前维护者的版权信息。
 
+### 依赖更新
+
+- `serde` 1.0.228 → 1.0.230。
+- `serde_json` 1.0.149 → 1.0.157。
+- `tauri-plugin-shell` 2.3.5 → 2.6.0。
+- 新增 Tauri Rust 依赖的 `cargo check --locked` CI 校验。
+
 ## 2.11.0 - 2026-12-17
 
 本版本作为独立维护版本的首个开发基线，基于 `nidhogg1024/Ctool` 的 `b4b50e0`。

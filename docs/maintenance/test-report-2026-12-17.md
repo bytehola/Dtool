@@ -198,6 +198,15 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - Draft uTools ZIP 已重新下载、解压，并由真实 Chrome 加载验证页面内容。
 - v2.11.4 保持 draft，等待 uTools 人工导入验证；checksums 的 GitHub 计费阻塞已通过手工补传规避。
 
+### v2.11.5 CI 阻塞
+
+- 标签：`v2.11.5`，提交 `d8c52d2`。
+- 本地验证：27 个测试文件、352 个测试、Lint、类型检查、生产构建和宿主包校验全部通过。
+- 本地 uTools ZIP SHA-256：`30f9465050f009e66bed2fe05b0d500ca89574ccc4a0e441368166206c1dfe24`
+- 本地 ZTools ZIP SHA-256：`147b98e4eab7b263e3123de16bc586be2ff0a45a4d9f10ed2f12d7bacbe7de42`
+- GitHub Actions 的 Check、Build、Release 均在步骤启动前因账户账单/额度限制失败，属于外部执行环境阻塞，不是代码失败。
+- 因无法完成远端多平台构建，未伪造 v2.11.5 Release 资产；源代码标签和本地宿主包保留。
+
 ## 未完成的验证
 
 `_release/ctool_utools.zip` 仍需要在 uTools 开发者工具中手动导入，并验证：

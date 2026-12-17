@@ -76,6 +76,15 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - CI 产物：`ctool-host-packages`，包含 uTools 与 ZTools ZIP，约 13.8 MB。
 - 当前私有仓库计划不支持启用 GitHub Pages，因此 `https://bytehola.github.io/Ctool/` 暂不可访问。
 
+## GitHub Release
+
+- 正式版本：`Ctool Plus v2.11.0`
+- 发布地址：<https://github.com/bytehola/Ctool/releases/tag/v2.11.0>
+- 发布资产：13 个，覆盖 Chrome、Edge、Firefox、Web、uTools、ZTools、macOS arm64/x64、Windows 和 Linux。
+- Release 中的 uTools ZIP SHA-256：`6bddb0431cd5a15ef3cf0620d97c10203428beaf078d2cd403f428ccebaa122d`
+- Release 中的 ZTools ZIP SHA-256：`c5e300d17ccdf7801bc7ad5fa036201724a3958ed63b6758774d07f0c132c3ff`
+- 两个宿主编译发布包均已从 Release 重新下载并通过 ZIP 完整性测试。
+
 ## 未完成的验证
 
 `_release/ctool_utools.zip` 仍需要在 uTools 开发者工具中手动导入，并验证：

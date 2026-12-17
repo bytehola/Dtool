@@ -86,8 +86,8 @@ https://ctool-plus.nidhogglab.top/
 可从当前 Release 下载 `ctool_utools.zip`，也可以运行以下命令在本地生成：
 
 ```bash
-CTOOL_VERSION=2.11.4 pnpm run build
-CTOOL_VERSION=2.11.4 pnpm --filter ctool-adapter-utools run platform-release
+CTOOL_VERSION=2.11.5 pnpm run build
+CTOOL_VERSION=2.11.5 pnpm --filter ctool-adapter-utools run platform-release
 ```
 
 生成的文件位于 `_release/ctool_utools.zip`。解压后在 uTools 开发者工具中导入其中的 `plugin.json`，安装为本地插件。
@@ -103,8 +103,8 @@ CTOOL_VERSION=2.11.4 pnpm --filter ctool-adapter-utools run platform-release
 ZTools 与 uTools 使用相近的插件规范。本项目生成独立的 `ctool_ztools.zip`：
 
 ```bash
-CTOOL_VERSION=2.11.4 pnpm run build
-CTOOL_VERSION=2.11.4 pnpm --filter ctool-adapter-ztools run platform-release
+CTOOL_VERSION=2.11.5 pnpm run build
+CTOOL_VERSION=2.11.5 pnpm --filter ctool-adapter-ztools run platform-release
 ```
 
 解压后通过 ZTools 的开发者模式加载目录。ZTools 兼容目前仍属于实验性功能，需要在对应客户端完成实际导入验证。

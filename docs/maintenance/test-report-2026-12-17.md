@@ -4,12 +4,12 @@
 
 - Node.js：`26.14.0`
 - pnpm：`12.29.0`
-- 构建版本：`2.11.4`
+- 构建版本：`2.11.5`
 - 浏览器：独立无界面 Google Chrome 实例
 
 ## 自动化测试
 
-- `pnpm run test`：26 个测试文件、351 个测试全部通过。
+- `pnpm run test`：27 个测试文件、352 个测试全部通过。
 - `pnpm run check`：TypeScript 与 Vue 类型检查通过。
 - `pnpm run lint`：0 errors，188 个既有 warning。
 - `git diff --check`：无空白或补丁格式错误。
@@ -59,6 +59,7 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - ASCII NUL/控制字符：`00010011 00000010 00000000 ...` 正确转换为 `[DC3][STX][NUL] ...`，并可反向还原，Issue #311 通过回归测试。
 - 负零：`-0`、`-000` 的原码、反码、补码均保持全零，Issue #328 通过回归测试。
 - 输出格式：AES 加密页选择 HEX 后切换路由再返回，HEX 选项从历史恢复，Issue #354 通过真实页面 CDP 验证。
+- 加密参数：Issue #407 原始 JSON、Hex key 和 Hex IV 在真实页面中得到标准 AES-128-CBC 结果。
 - JSON 转 Text：纯中文多行文本 `你好\n世界` 正确转换为 `["你好", "世界"]`。
 - 时间日期：Unix 秒时间戳 `1767196800` 在 `Asia/Shanghai` 正确转换为 `2026-01-01 00:00:00`。
 - uTools：88 个功能 code 的冷启动路由和历史配置均通过测试。
@@ -145,6 +146,16 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - Draft ZTools ZIP SHA-256：`f1642879aa440cf2c23a3c3a28fa896cb2e1951b5897106ac1d5de2f60d4fade`
 - Draft uTools ZIP 已重新下载、解压并通过真实 Chrome 渲染验证。
 - 当前保持 draft，尚未正式公开，等待 uTools 人工导入验证。
+
+## 2.11.5 开发验证
+
+- 版本：`2.11.5`。
+- 27 个测试文件、352 个测试全部通过。
+- AES key/IV 增加 Text/Hex/Base64 格式选择。
+- Issue #407 原始参数得到标准结果 `b2b5e02b7b8f057b6c56709d8402c21bd1c848198534b3b54f0e506af188d9dd`。
+- AES 页面布局和输出格式已在真实构建页面验证。
+- uTools ZIP：`30f9465050f009e66bed2fe05b0d500ca89574ccc4a0e441368166206c1dfe24`
+- ZTools ZIP：`147b98e4eab7b263e3123de16bc586be2ff0a45a4d9f10ed2f12d7bacbe7de42`
 
 ## 2.11.4 开发验证
 

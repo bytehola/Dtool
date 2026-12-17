@@ -11,12 +11,19 @@
                     <Select v-model="action.current.option.mode" :options="modeLists"/>
                     <Select v-model="action.current.option.key_size" :options="keySizeLists"/>
                     <Select v-model="action.current.option.padding" :options="paddingLists"/>
-                    <Input v-model="action.current.option.key" :width="220" label="key"/>
-                    <Input v-model="action.current.option.iv" :width="220" label="iv" :disabled="action.current.option.mode === 'ECB'">
+                    <Input v-model="action.current.option.key" :width="230" label="key">
                         <template #append>
-                            <Tooltip :content="$t('aes_iv_auto_fill')">
-                                <Bool v-model="action.current.option.fill" :disabled="action.current.option.mode === 'ECB'"/>
-                            </Tooltip>
+                            <Select v-model="action.current.option.key_format" :options="formatLists" :width="80"/>
+                        </template>
+                    </Input>
+                    <Input v-model="action.current.option.iv" :width="270" label="iv" :disabled="action.current.option.mode === 'ECB'">
+                        <template #append>
+                            <Align>
+                                <Select v-model="action.current.option.iv_format" :options="formatLists" :width="80"/>
+                                <Tooltip :content="$t('aes_iv_auto_fill')">
+                                    <Bool v-model="action.current.option.fill" :disabled="action.current.option.mode === 'ECB'"/>
+                                </Tooltip>
+                            </Align>
                         </template>
                     </Input>
                 </Align>
@@ -34,7 +41,7 @@
 import {useAction, initialize} from "@/store/action"
 import {createTextInput, createTextOutput} from "@/components/text"
 import Text from "@/helper/text"
-import {modeLists, paddingLists, keySizeLists, aes, Option} from "../cryptoJS"
+import {modeLists, paddingLists, keySizeLists, aes, Option, SecretFormat} from "../cryptoJS"
 import {watch} from "vue";
 
 const option: Option = {
@@ -45,7 +52,15 @@ const option: Option = {
     mode: "CBC",
     padding: "Pkcs7",
     key_size: "128",
+    key_format: "text",
+    iv_format: "text",
 }
+
+const formatLists: {value: SecretFormat, label: string}[] = [
+    {value: "text", label: $t("component_content_type_text")},
+    {value: "hex", label: $t("component_content_type_hex")},
+    {value: "base64", label: $t("component_content_type_base64")},
+]
 
 const action = useAction(await initialize({
     input: createTextInput('text'),

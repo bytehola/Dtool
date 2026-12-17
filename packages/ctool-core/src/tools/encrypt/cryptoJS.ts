@@ -21,6 +21,7 @@ export const paddingMap = {
     NoPadding: CryptoJS.pad.NoPadding,
 };
 export type PaddingType = keyof typeof paddingMap;
+export type SecretFormat = "text" | "hex" | "base64";
 export const paddingLists = Object.keys(paddingMap) as PaddingType[];
 
 export const keySizeMap = {
@@ -39,58 +40,103 @@ export type Option = {
     padding?: PaddingType;
     fill?: boolean;
     type?: "simple" | "advanced";
+    key_format?: SecretFormat;
+    iv_format?: SecretFormat;
 };
+const parseSecret = (secret: string, format: SecretFormat) => {
+    if (format === "hex") {
+        if (!/^[0-9a-f]*$/i.test(secret) || secret.length % 2 !== 0) {
+            throw new Error(`[key/iv] invalid hex: ${secret}`);
+        }
+        return CryptoJS.enc.Hex.parse(secret);
+    }
+    if (format === "base64") {
+        if (!/^[a-z0-9+/]*={0,2}$/i.test(secret)) {
+            throw new Error(`[key/iv] invalid base64: ${secret}`);
+        }
+        return CryptoJS.enc.Base64.parse(secret);
+    }
+    return CryptoJS.enc.Utf8.parse(secret);
+};
+
+const resizeSecret = (secret: CryptoJS.lib.WordArray, length: number) => {
+    const hex = secret.toString(CryptoJS.enc.Hex);
+    if (hex.length === length * 2) {
+        return secret;
+    }
+    if (hex.length > length * 2) {
+        return CryptoJS.enc.Hex.parse(hex.substring(0, length * 2));
+    }
+    return CryptoJS.enc.Hex.parse(padEnd(hex, length * 2, "0"));
+};
+
 // 秘钥处理
-const secretHandle = (name: string, secret = "", length: number = 0, fill = true) => {
+const secretHandle = (
+    name: string,
+    secret = "",
+    length: number = 0,
+    fill = true,
+    format: SecretFormat = "text",
+) => {
     if (!fill && secret.length === 0) {
         throw new Error(`[${name}] required`);
     }
-    if (length === 0 || secret.length === length) {
-        return CryptoJS.enc.Utf8.parse(secret);
-    }
-    // 长度截取
-    if (secret.length > length) {
-        return CryptoJS.enc.Utf8.parse(secret.substring(0, length));
+    if (format === "text") {
+        if (length === 0 || secret.length === length) {
+            return parseSecret(secret, format);
+        }
+        if (secret.length > length) {
+            return parseSecret(secret.substring(0, length), format);
+        }
+        if (!fill) {
+            throw new Error(`[${name}] length !== ${length}`);
+        }
+        return parseSecret(padEnd(secret, length, "\0"), format);
     }
 
-    // 不使用填充报错
+    const parsedSecret = parseSecret(secret, format);
+    if (length === 0 || parsedSecret.sigBytes === length) {
+        return parsedSecret;
+    }
+    if (parsedSecret.sigBytes > length) {
+        return resizeSecret(parsedSecret, length);
+    }
     if (!fill) {
         throw new Error(`[${name}] length !== ${length}`);
     }
-    // 内容填充
-    return CryptoJS.enc.Utf8.parse(padEnd(secret, length, "\0"));
+    return resizeSecret(parsedSecret, length);
 };
 
 // aes
 export const aes = {
     encrypt: (
         input: string,
-        { key, iv = "", mode = "CBC", key_size = "128", padding = "Pkcs7", type = "simple", fill = true }: Option,
+        { key, iv = "", mode = "CBC", key_size = "128", padding = "Pkcs7", type = "simple", fill = true, key_format = "text", iv_format = "text" }: Option,
     ) => {
         if (type === "simple") {
             return CryptoJS.AES.encrypt(CryptoJS.enc.Base64.parse(input), key).toString();
         }
         return CryptoJS.AES.encrypt(
             CryptoJS.enc.Base64.parse(input),
-            secretHandle("key", key, keySizeMap[key_size] / 8),
+            secretHandle("key", key, keySizeMap[key_size] / 8, fill, key_format),
             {
                 mode: modeMap[mode],
                 padding: paddingMap[padding],
-                ...(mode === "ECB" ? {} : { iv: secretHandle("iv", iv, 16, fill) }),
+                ...(mode === "ECB" ? {} : { iv: secretHandle("iv", iv, 16, fill, iv_format) }),
             },
         ).toString();
     },
     decrypt: (
         input: string,
-        { key, iv = "", mode = "CBC", key_size = "128", padding = "Pkcs7", type = "simple", fill = true }: Option,
+        { key, iv = "", mode = "CBC", key_size = "128", padding = "Pkcs7", type = "simple", fill = true, key_format = "text", iv_format = "text" }: Option,
     ) => {
         if (type === "simple") {
             return CryptoJS.AES.decrypt(input, key).toString(CryptoJS.enc.Base64);
         }
-        return CryptoJS.AES.decrypt(input, secretHandle("key", key, keySizeMap[key_size] / 8), {
+        return CryptoJS.AES.decrypt(input, secretHandle("key", key, keySizeMap[key_size] / 8, fill, key_format), {
             mode: modeMap[mode],
             padding: paddingMap[padding],
-            ...(mode === "ECB" ? {} : { iv: secretHandle("iv", iv, 16, fill) }),
+            ...(mode === "ECB" ? {} : { iv: secretHandle("iv", iv, 16, fill, iv_format) }),
         }).toString(CryptoJS.enc.Base64);
     },
 };

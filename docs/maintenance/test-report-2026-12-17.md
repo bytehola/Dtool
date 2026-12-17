@@ -175,6 +175,18 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - Draft uTools ZIP 已重新下载、解压，并由真实 Chrome 加载验证页面内容。
 - v2.11.3 仍保持 draft，等待 uTools 人工导入验证。
 
+### v2.11.4 Draft Release
+
+- 标签：`v2.11.4`，提交 `5465e2b`。
+- Check：<https://github.com/bytehola/Ctool/actions/runs/50128971202>（成功，351 测试、类型检查、Rust check）。
+- Build：<https://github.com/bytehola/Ctool/actions/runs/50128971304>（成功）。
+- Release：<https://github.com/bytehola/Ctool/actions/runs/50129094541>（构建作业成功；仅 checksums 作业因 GitHub 账单额度未启动）。
+- 已从 draft 下载 13 个构建资产，本地生成并上传 `SHA256SUMS`，14 个资产全部通过校验。
+- Draft uTools ZIP SHA-256：`b66cee1c1a7165447b095327243636c2c1c4547c68c798b3cbf2ab31d95e0c17`
+- Draft ZTools ZIP SHA-256：`f57e55bb55d1710c3f8adaf2ed0fe1fefafe2606c637a2df835f25c8331e13ce`
+- Draft uTools ZIP 已重新下载、解压，并由真实 Chrome 加载验证页面内容。
+- v2.11.4 保持 draft，等待 uTools 人工导入验证；checksums 的 GitHub 计费阻塞已通过手工补传规避。
+
 ## 未完成的验证
 
 `_release/ctool_utools.zip` 仍需要在 uTools 开发者工具中手动导入，并验证：

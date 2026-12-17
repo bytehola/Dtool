@@ -154,6 +154,17 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - uTools ZIP：`ed8d87292122517bbe3d6183bc59c2f97c690f1995f809adda79785153119eac`
 - ZTools ZIP：`41c589198d83873eb70f03d18f4b245f829715af5a9b4a82c6631d49dff7d494`
 
+### v2.11.3 Draft Release
+
+- 标签：`v2.11.3`，提交 `ec38116`。
+- 发布工作流：<https://github.com/bytehola/Ctool/actions/runs/50115188183>
+- 工作流成功完成浏览器扩展、uTools/ZTools、macOS arm64/x64、Windows、Linux 和 SHA256SUMS 作业。
+- Draft Release 共 14 个资产，全部资产通过 `shasum -a 256 -c SHA256SUMS`。
+- Draft uTools ZIP SHA-256：`8ba9b0e2cad7bd75d80b5f84f0031e92f1e316cf0b000d92ea2904811755cae1`
+- Draft ZTools ZIP SHA-256：`53bb986368fbe19f54016645f49389bb95c675ccf18415b5d70be3418c41078d`
+- Draft uTools ZIP 已重新下载、解压，并由真实 Chrome 加载验证页面内容。
+- v2.11.3 仍保持 draft，等待 uTools 人工导入验证。
+
 ## 未完成的验证
 
 `_release/ctool_utools.zip` 仍需要在 uTools 开发者工具中手动导入，并验证：

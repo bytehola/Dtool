@@ -1,0 +1,66 @@
+name: Bug 报告
+description: 报告可复现的功能异常
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: 请先搜索现有 Issue，并提供稳定复现步骤。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 运行平台
+      options:
+        - Chrome
+        - Edge
+        - Firefox
+        - uTools
+        - ZTools
+        - Web
+        - Tauri macOS
+        - Tauri Windows
+        - Tauri Linux
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Ctool 版本
+      placeholder: 例如 2.11.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: 1. 打开... 2. 输入... 3. 点击...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 日志或截图
+      description: 请移除 Token、用户数据和其他敏感信息。
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交确认
+      options:
+        - label: 我已搜索现有 Issue
+          required: true
+        - label: 我已移除敏感信息
+          required: true

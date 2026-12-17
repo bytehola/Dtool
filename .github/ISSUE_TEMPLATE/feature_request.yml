@@ -1,0 +1,36 @@
+name: 功能建议
+description: 建议新增工具或改进现有功能
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 说明当前遇到的具体问题，而不只是功能名称。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案
+    validations:
+      required: true
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: 主要平台
+      options:
+        - 全部平台
+        - uTools
+        - ZTools
+        - 浏览器扩展
+        - Web
+        - Tauri 桌面端
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 已尝试的替代方案

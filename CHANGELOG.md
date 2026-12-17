@@ -1,5 +1,12 @@
 # 更新日志
 
+## 2.11.2 - 未发布
+
+### 工程改进
+
+- 新增 `verify:packages`，自动校验 uTools/ZTools ZIP 的版本、入口、preload、功能和 SHA-256。
+- build-ctool-core 工作流在打包后自动执行宿主编译发布包校验。
+
 ## 2.11.1 - 2026-12-17
 
 ### 维护信息
@@ -18,7 +25,6 @@
 - `@tauri-apps/cli` 2.10.0 → 2.13.1。
 - `@tauri-apps/plugin-shell` 2.3.5 → 2.6.0。
 - 新增 Tauri Rust 依赖的 `cargo check --locked` CI 校验。
-- 新增 `verify:packages`，自动校验 uTools/ZTools ZIP 的版本、入口、preload、功能和 SHA-256。
 
 ## 2.11.0 - 2026-12-17
 

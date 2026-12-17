@@ -10,6 +10,7 @@ on:
             - "pnpm-lock.yaml"
             - "pnpm-workspace.yaml"
             - "release.cjs"
+            - ".github/workflows/**"
     pull_request:
         branches:
             - "main"
@@ -19,6 +20,7 @@ on:
             - "pnpm-lock.yaml"
             - "pnpm-workspace.yaml"
             - "release.cjs"
+            - ".github/workflows/**"
     workflow_dispatch:
 
 jobs:
@@ -26,21 +28,21 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
 
             - name: Use Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v7
               with:
                   node-version: 22.18.0
 
-            - uses: pnpm/action-setup@v4
+            - uses: pnpm/action-setup@v6
               name: Install pnpm
               with:
                   version: 12.29.0
                   run_install: false
 
             - name: Setup pnpm cache
-              uses: actions/cache@v4
+              uses: actions/cache@v6
               with:
                   path: ~/.local/share/pnpm/store
                   key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}

@@ -113,6 +113,8 @@ CTOOL_VERSION=2.11.1 pnpm --filter ctool-adapter-ztools run platform-release
 
 开发环境要求 Node.js `>= 22.18`、pnpm `>= 12.29`。
 
+提交代码前请阅读 [贡献指南](CONTRIBUTING.md)。安全问题请按照 [安全策略](SECURITY.md) 私下报告。
+
 ```bash
 # 安装依赖
 pnpm install

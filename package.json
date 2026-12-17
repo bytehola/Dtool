@@ -8,8 +8,8 @@
     "author": "nidhogg1024",
     "license": "MIT",
     "engines": {
-        "node": ">=20",
-        "pnpm": ">=10"
+        "node": ">=22.18.0",
+        "pnpm": ">=12.29.0"
     },
     "scripts": {
         "initialize": "pnpm --filter ctool-config run build && pnpm --filter ctool-adapter-base run build && pnpm -r run adapter-build",
@@ -36,11 +36,5 @@
     "dependencies": {
         "ctool-config": "workspace:*",
         "http-proxy": "^1.18.1"
-    },
-    "pnpm": {
-        "onlyBuiltDependencies": [
-            "esbuild",
-            "vue-demi"
-        ]
     }
 }

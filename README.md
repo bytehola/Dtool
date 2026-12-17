@@ -100,6 +100,8 @@ CTOOL_VERSION=2.11.0 pnpm --filter ctool-adapter-utools run platform-release
 
 ## 开发
 
+开发环境要求 Node.js `>= 22.18`、pnpm `>= 12.29`。
+
 ```bash
 # 安装依赖
 pnpm install

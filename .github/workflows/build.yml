@@ -3,7 +3,7 @@ name: build-ctool-core
 on:
     push:
         branches:
-            - "master"
+            - "main"
         paths:
             - "packages/**"
             - "package.json"
@@ -22,12 +22,12 @@ jobs:
             - name: Use Node.js
               uses: actions/setup-node@v4
               with:
-                  node-version: 20
+                  node-version: 22.18.0
 
             - uses: pnpm/action-setup@v4
               name: Install pnpm
               with:
-                  version: 10
+                  version: 12.29.0
                   run_install: false
 
             - name: Setup pnpm cache

@@ -46,7 +46,8 @@ jobs:
               run: pnpm install
 
             - name: Resolve build version
-              run: echo "CTOOL_VERSION=$(node -p \"require('./package.json').version\")" >> "$GITHUB_ENV"
+              run: |
+                  echo "CTOOL_VERSION=$(node -p 'require("./package.json").version')" >> "$GITHUB_ENV"
 
             - name: Build Core
               run: |

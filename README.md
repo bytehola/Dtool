@@ -144,7 +144,7 @@ pnpm run deploy:cloudflare
 
 ## 更新日志
 
-详见 [Releases](https://github.com/nidhogg1024/Ctool/releases)
+详见 [CHANGELOG.md](CHANGELOG.md) 和 Releases。
 
 ## 功能列表
 

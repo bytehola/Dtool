@@ -9,7 +9,7 @@
 
 ## 自动化测试
 
-- `pnpm run test`：23 个测试文件、338 个测试全部通过。
+- `pnpm run test`：24 个测试文件、342 个测试全部通过。
 - `pnpm run check`：TypeScript 与 Vue 类型检查通过。
 - `pnpm run lint`：0 errors，188 个既有 warning。
 - `git diff --check`：无空白或补丁格式错误。
@@ -63,8 +63,11 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - uTools ZIP 压缩完整性检查通过。
 - 资源文件：264 个。
 - `main`、`logo` 均存在。
+- `preload.js` 存在并用于兼容 ZTools API 别名。
 - 发布包已移除 `development` 字段。
-- SHA-256：`3d7a85998c65d9c2f50ca8230997f74489b545dc04da9716a51df5f7bd053289`
+- ZTools 包通过结构检查，包含 `name`、`title`、`version`、`main`、`logo`、`preload` 和 `features`。
+- uTools SHA-256：`d9a692d1cc9423ecfd4be1b3ef11b4e32530d284beecd45a9cc06ac929be25fd`
+- ZTools SHA-256：`90972b90cd9715c4a57a848deba8b86fcb4e25e82454c92ace2819c0202b0d36`
 
 ## 未完成的验证
 
@@ -75,3 +78,5 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - “仅保留主入口”等配置切换是否持久保存。
 
 当前自动化测试受 macOS 辅助功能和 uTools 单实例机制限制，无法直接操作现有 uTools 图形界面。
+
+`_release/ctool_ztools.zip` 仍需要通过 ZTools 开发者模式导入，验证宿主 API、动态功能、存储和路由行为。

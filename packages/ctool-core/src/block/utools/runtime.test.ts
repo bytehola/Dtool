@@ -74,6 +74,20 @@ afterEach(() => {
 });
 
 describe("uTools keyword defaults", () => {
+    it("detects both uTools and ZTools hosts", () => {
+        vi.stubGlobal("window", {ztools: {}});
+        vi.stubGlobal("navigator", {userAgent: "ZTools"});
+        expect(runtime.is()).toBe(true);
+
+        vi.stubGlobal("window", {});
+        vi.stubGlobal("navigator", {userAgent: `Mozilla/5.0 uTools/8.0`});
+        expect(runtime.is()).toBe(true);
+
+        vi.stubGlobal("window", {});
+        vi.stubGlobal("navigator", {userAgent: "Mozilla/5.0 Chrome/140"});
+        expect(runtime.is()).toBe(false);
+    });
+
     it("keeps the release manifest limited to the main entry", () => {
         expect(releaseFeatures).toEqual([{
             code: "ctool",

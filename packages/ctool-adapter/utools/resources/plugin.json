@@ -6,6 +6,7 @@
     "main": "tool.html",
     "version": "##version##",
     "logo": "icon/icon_utools.png",
+    "preload": "preload.js",
     "pluginSetting": {
         "single": false
     },

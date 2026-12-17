@@ -226,7 +226,11 @@ export const runtime = new (class implements PlatformRuntime {
     name = "utools";
 
     is() {
-        return navigator.userAgent.includes("uTools");
+        const hostWindow = window as typeof window & {ztools?: unknown; utools?: unknown};
+        return navigator.userAgent.includes("uTools")
+            || navigator.userAgent.includes("ZTools")
+            || typeof hostWindow.ztools !== "undefined"
+            || typeof hostWindow.utools !== "undefined";
     }
 
     openUrl(url: string) {

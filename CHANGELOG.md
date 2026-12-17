@@ -28,13 +28,15 @@
 - 开发版本更新为 `2.11.0`。
 - 新增 Node.js 22.18、pnpm 12.29 的构建约束。
 - CI 切换到 `main` 分支，并覆盖构建、Lint、测试、类型检查和发布。
+- 新增实验性 ZTools 发布包，复用 uTools 兼容 API，并通过 preload 挂载 `ztools` 别名。
 - 新增 uTools 当前官方文档本地镜像与历史官方文档快照。
 - 新增测试记录、Issue 处理记录和上游 Issue 覆盖清单。
 
 ### 验证
 
-- 341 个自动化测试通过。
+- 342 个自动化测试通过。
 - TypeScript/Vue 类型检查通过。
 - ESLint 0 errors。
 - 生产构建通过。
 - SQL 参数填充原始 Issue 案例通过真实页面端到端测试。
+- uTools 和 ZTools 压缩包均通过结构完整性检查。

@@ -98,6 +98,17 @@ CTOOL_VERSION=2.11.0 pnpm --filter ctool-adapter-utools run platform-release
 - **启用全部（含内容识别）**：额外启用时间戳、IP、Unicode 和二维码内容匹配。
 - **仅保留主入口**：适合觉得入口过多、只希望搜索 `ctool` 或 `ctools` 的场景。
 
+### ZTools
+
+ZTools 与 uTools 使用相近的插件规范。本项目生成独立的 `ctool_ztools.zip`：
+
+```bash
+CTOOL_VERSION=2.11.0 pnpm run build
+CTOOL_VERSION=2.11.0 pnpm --filter ctool-adapter-ztools run platform-release
+```
+
+解压后通过 ZTools 的开发者模式加载目录。ZTools 兼容目前仍属于实验性功能，需要在对应客户端完成实际导入验证。
+
 ## 开发
 
 开发环境要求 Node.js `>= 22.18`、pnpm `>= 12.29`。

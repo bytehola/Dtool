@@ -74,6 +74,7 @@ jobs:
                   pnpm --filter ctool-adapter-firefox run platform-release
                   pnpm --filter ctool-adapter-web run platform-release
                   pnpm --filter ctool-adapter-utools run platform-release
+                  pnpm --filter ctool-adapter-ztools run platform-release
                   ls -lh ./_release/
 
             - name: Upload Assets

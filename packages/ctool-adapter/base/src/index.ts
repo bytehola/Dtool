@@ -32,7 +32,7 @@ const getReleasePath = () => {
 }
 
 export const release = async (path: string, name: string) => {
-    if (["chrome", "edge", "firefox", "utools", "web"].includes(name)) {
+    if (["chrome", "edge", "firefox", "utools", "ztools", "web"].includes(name)) {
         validateReleaseVersion(path, name, version())
     }
     name = `ctool_${name}`
@@ -111,6 +111,7 @@ export const validateReleaseVersion = (rootPath: string, platform: string, expec
         edge: "manifest.json",
         firefox: "manifest.json",
         utools: "plugin.json",
+        ztools: "plugin.json",
     };
     const resolvedMetadataPath = metadataPath || (defaultMetadata[platform] ? join(rootPath, defaultMetadata[platform]) : "");
     if (resolvedMetadataPath) {

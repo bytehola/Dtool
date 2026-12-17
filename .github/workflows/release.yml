@@ -84,6 +84,31 @@ jobs:
                   fail_on_unmatched_files: true
                   files: _release/*
 
+    checksums:
+        needs:
+            - browser-extensions
+            - tauri-desktop
+        runs-on: ubuntu-latest
+        steps:
+            - name: Download Release Assets
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  mkdir release-assets
+                  gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir release-assets
+
+            - name: Generate SHA256SUMS
+              run: |
+                  cd release-assets
+                  sha256sum * > ../SHA256SUMS
+                  cat ../SHA256SUMS
+
+            - name: Upload Checksums
+              uses: softprops/action-gh-release@v3
+              with:
+                  draft: true
+                  files: SHA256SUMS
+
     # 构建 Tauri 桌面端（macOS + Windows + Linux）
     tauri-desktop:
         needs: create-release

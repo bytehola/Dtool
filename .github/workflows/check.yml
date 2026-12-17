@@ -21,7 +21,13 @@ on:
             - "pnpm-workspace.yaml"
             - "release.cjs"
             - ".github/workflows/**"
+    schedule:
+        - cron: "0 2 * * 1"
     workflow_dispatch:
+
+concurrency:
+    group: check-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
 
 jobs:
     check:

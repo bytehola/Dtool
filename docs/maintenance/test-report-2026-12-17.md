@@ -58,7 +58,7 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - 资源文件：264 个。
 - `main`、`logo` 均存在。
 - 发布包已移除 `development` 字段。
-- SHA-256：`33f659847996348dadead6a5700a738d32880d8693c8ab75a489fcb76348e27e`
+- SHA-256：`3d7a85998c65d9c2f50ca8230997f74489b545dc04da9716a51df5f7bd053289`
 
 ## 未完成的验证
 

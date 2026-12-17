@@ -98,7 +98,8 @@ const canonicalizeDynamicFeatureSet = (features: UtoolsFeatureSnapshot[]): strin
         features
             .map(feature => ({
                 code: feature.code,
-                explain: feature.explain ?? null,
+                // 新版 uTools 使用 description，旧版继续读取 explain。
+                description: feature.description ?? feature.explain ?? null,
                 platform: Array.isArray(feature.platform)
                     ? [...feature.platform].sort()
                     : feature.platform ?? null,

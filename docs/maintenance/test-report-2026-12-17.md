@@ -4,12 +4,12 @@
 
 - Node.js：`26.14.0`
 - pnpm：`12.29.0`
-- 构建版本：`2.11.0`
+- 构建版本：`2.11.2`
 - 浏览器：独立无界面 Google Chrome 实例
 
 ## 自动化测试
 
-- `pnpm run test`：24 个测试文件、342 个测试全部通过。
+- `pnpm run test`：24 个测试文件、345 个测试全部通过。
 - `pnpm run check`：TypeScript 与 Vue 类型检查通过。
 - `pnpm run lint`：0 errors，188 个既有 warning。
 - `git diff --check`：无空白或补丁格式错误。
@@ -38,6 +38,9 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 
 ## uTools 功能生成测试
 
+- 动态功能字符串指令和匹配指令 `label` 均符合 uTools 命名规范：1–80 字符，且不含 `\ / : * ? " < > |`。
+- 88 个动态功能均同时写入新版 `description` 与旧版 `explain`，兼容当前和旧版宿主。
+- 88 个动态功能的原始关键词仍可通过字符串指令或精确正则匹配。
 - 88 个工具功能均生成唯一动态入口。
 - 每个功能不超过 5 个字符串指令。
 - 扩展关键词正则均可正常编译。
@@ -66,8 +69,8 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - `preload.js` 存在并用于兼容 ZTools API 别名。
 - 发布包已移除 `development` 字段。
 - ZTools 包通过结构检查，包含 `name`、`title`、`version`、`main`、`logo`、`preload` 和 `features`。
-- uTools SHA-256：`d9a692d1cc9423ecfd4be1b3ef11b4e32530d284beecd45a9cc06ac929be25fd`
-- ZTools SHA-256：`90972b90cd9715c4a57a848deba8b86fcb4e25e82454c92ace2819c0202b0d36`
+- uTools SHA-256：`a9314daa8b8dd5a027b5e2652eba8b9b7391fc44f79db574a0a53b302b5134a6`
+- ZTools SHA-256：`0fcac263ccb15ba08480cf75a0fe925fa4dba354948edcafb311acf5eb9ccbd1`
 
 ## GitHub Actions
 
@@ -113,6 +116,15 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - 自动检查 uTools/ZTools ZIP 完整性、插件版本、`main`、`logo`、`preload`、静态功能指令数量和宿主专属字段。
 - 输出两个发布包的 SHA-256。
 - build-ctool-core 工作流在打包后自动执行该校验。
+
+## 2.11.2 真实产物验证
+
+- 使用独立无界面 Chrome 通过 CDP 注入 uTools API，加载最终生产 `tool.html`：首次启动注册 88 个动态搜索入口，0 个内容识别入口，注册 `onPluginEnter` 回调。
+- 运行时断言所有动态指令和 `label` 无非法保留字符。
+- 88 个动态入口的 `description` 与 `explain` 均存在且内容一致。
+- 文本入口进入 `base64/encoder` 时保留 `keyword=hello+world` 和随机 `_t` 参数。
+- 内容入口进入 `time/timestamp` 时写入临时输入并保留随机 `_t` 参数。
+- 解压最终 `ctool_utools.zip` 后由真实 Chrome 加载，页面包含首页、哈希工具和 `sha512` 操作项。
 
 ## 未完成的验证
 

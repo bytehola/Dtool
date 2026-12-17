@@ -1,10 +1,11 @@
-import {buildLegacyDynamicFeatures} from "ctool-adapter-utools";
+import {buildContentTriggerFeatures, buildLegacyDynamicFeatures} from "ctool-adapter-utools";
 import {describe, expect, it} from "vitest";
 import {locales, toolKeywords} from "@/buildDataTemp";
 
 type DynamicCommand = string | {
     type: string,
     match?: string,
+    label?: string,
 }
 
 type LocaleCode = "zh_CN" | "en"
@@ -17,6 +18,14 @@ const localeDetail = (localeCode: LocaleCode): Record<string, { message: string 
 
 const createTranslate = (localeCode: LocaleCode) => (key: string): string => {
     return localeDetail(localeCode)[key]?.message ?? key;
+};
+
+const forbiddenCommandCharacters = /[\\/:*?"<>|]/;
+
+const expectValidCommandName = (value: string, context: string) => {
+    expect(value.length, context).toBeGreaterThan(0);
+    expect(value.length, context).toBeLessThanOrEqual(80);
+    expect(value, context).not.toMatch(forbiddenCommandCharacters);
 };
 
 const parseKeywordMatcher = (commands: DynamicCommand[]): RegExp | null => {
@@ -48,6 +57,23 @@ describe("utools feature generation", () => {
             const matcher = parseKeywordMatcher(commands);
             if (matcher) {
                 expect(matcher.source).not.toBe("");
+            }
+        }
+    });
+
+    it.each(localeCodes)("uses uTools-compatible command names and labels in %s", (localeCode) => {
+        const localizedFeatures = [
+            ...buildLegacyDynamicFeatures(createTranslate(localeCode)),
+            ...buildContentTriggerFeatures(createTranslate(localeCode)),
+        ];
+
+        for (const feature of localizedFeatures) {
+            for (const command of feature.cmds as DynamicCommand[]) {
+                if (typeof command === "string") {
+                    expectValidCommandName(command, `${localeCode}: ${feature.code}`);
+                } else if (command.label) {
+                    expectValidCommandName(command.label, `${localeCode}: ${feature.code} label`);
+                }
             }
         }
     });

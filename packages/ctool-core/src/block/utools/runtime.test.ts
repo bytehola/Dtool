@@ -12,6 +12,7 @@ import {
 
 type DynamicFeature = {
     code: string,
+    description?: string,
     explain?: string,
     platform?: string | string[],
     icon?: string,
@@ -91,6 +92,7 @@ describe("uTools keyword defaults", () => {
     it("keeps the release manifest limited to the main entry", () => {
         expect(releaseFeatures).toEqual([{
             code: "ctool",
+            description: "程序开发常用工具（增强版）",
             explain: "程序开发常用工具（增强版）",
             cmds: ["ctool", "ctools", "ctool plus", "ctools-plus", "程序开发常用工具"],
         }]);
@@ -108,6 +110,18 @@ describe("uTools keyword defaults", () => {
         expect(utools.removeFeature).not.toHaveBeenCalled();
         expect(storage.setNoVersion)
             .toHaveBeenCalledWith(featureConfigurationModeKey, "search", 0);
+    });
+
+    it("writes both current description and legacy explain fields", () => {
+        const features = [
+            ...buildLegacyDynamicFeatures(translate),
+            ...buildContentTriggerFeatures(translate),
+        ];
+
+        for (const feature of features) {
+            expect(feature.description, feature.code).toBe(feature.explain);
+            expect(feature.description, feature.code).not.toBe("");
+        }
     });
 
     it("keeps every generated feature within the uTools five-command limit", () => {

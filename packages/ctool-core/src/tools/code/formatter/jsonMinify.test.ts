@@ -37,14 +37,31 @@ describe("jsonMinify", () => {
         expect(jsonMinify(input)).toBe('{"key":"he said \\"hello\\""}');
     });
 
-    it("空对象（无换行符时返回空）", () => {
-        // jsonMinify 的 tokenizer 依赖换行符或注释分隔符触发，
-        // 纯空格的 "{ }" 没有 token 命中，结果为空字符串
+    it("压缩空对象", () => {
+        expect(jsonMinify("{ }")).toBe("{}");
         expect(jsonMinify("{\n}")).toBe("{}");
     });
 
-    it("空数组（无换行符时返回空）", () => {
+    it("压缩空数组", () => {
+        expect(jsonMinify("[ ]")).toBe("[]");
         expect(jsonMinify("[\n]")).toBe("[]");
+    });
+
+    it("压缩 Issue #377 示例", () => {
+        const input = `[
+  {
+    "path": "alioss_1526648547467.jpg",
+    "company_id": 1,
+    "group_id": 1,
+    "goods_sn": "abc1234",
+    "channel_id": "123abc"
+  }
+]`;
+        expect(jsonMinify(input)).toBe('[{"path":"alioss_1526648547467.jpg","company_id":1,"group_id":1,"goods_sn":"abc1234","channel_id":"123abc"}]');
+    });
+
+    it("移除文件末尾的单行注释", () => {
+        expect(jsonMinify('{"key":"value"} // comment')).toBe('{"key":"value"}');
     });
 
     it("嵌套结构", () => {

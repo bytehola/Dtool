@@ -11,6 +11,8 @@
 | [#400](https://github.com/baiy/Ctool/issues/400) | uTools 同一功能无法二次跳转 | 已覆盖 | 连续两次进入同一功能并校验随机导航参数测试 |
 | [#345](https://github.com/baiy/Ctool/issues/345) | URL 解码把 `+` 变为空格 | 已验证 | Base64、百分号编码和多字节 UTF-8 测试 |
 | [#348](https://github.com/baiy/Ctool/issues/348) | uTools 搜索关键字出现重复结果 | 已覆盖 | `json` 唯一结果、标签唯一性和关键词匹配源不重叠测试 |
+| [#351](https://github.com/baiy/Ctool/issues/351) | JSON 压缩后残留多余空格 | 已修复 | 单行、多行、空对象和空数组压缩测试 |
+| [#377](https://github.com/baiy/Ctool/issues/377) | JSON 压缩后冒号后仍有空格 | 已修复 | Issue 原始示例精确输出测试 |
 | [#426](https://github.com/baiy/Ctool/issues/426) | JSON 转 Text 时纯中文解析失败 | 已有回归测试 | `Serialize.formJson("你好\n世界")` |
 | [#431](https://github.com/baiy/Ctool/issues/431) | 无法输入时间戳 | 已验证 | Unix 秒时间戳转换测试 |
 | [#433](https://github.com/baiy/Ctool/issues/433) | macOS 无法粘贴时间戳 | 已验证 | `1767196800` 转换测试 |

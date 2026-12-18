@@ -157,6 +157,7 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - JSON 压缩使用单次字符扫描，空对象、空数组、字符串转义和末尾注释均通过测试。
 - Issue #326、#348、#349、#351、#377、#400、#414 已加入回归覆盖。
 - Lint、类型检查、生产构建和宿主包校验全部通过。
+- Tauri 配置生成通过，产品名为 `Dtool`、版本为 `2.12.0`；当前环境未安装 `cargo`，Rust check 未执行。
 - 本地 uTools ZIP SHA-256：`ea4d3b4500dd20aa4e4173263266f0f43cbf7fdff7e62ee8b3efe487aa163e1c`
 - 本地 ZTools ZIP SHA-256：`4ff9c6f3ff48fe63503b4fafe0ffa841a450db20c033778b00dc4313c9aa0330`
 

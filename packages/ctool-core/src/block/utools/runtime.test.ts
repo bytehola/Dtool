@@ -70,6 +70,7 @@ const allToolFeatures = tools.flatMap(tool => tool.features);
 const featureConfigurationModeKey = "utools_feature_configuration_mode";
 
 afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
 });
 
@@ -506,5 +507,25 @@ describe("uTools keyword defaults", () => {
                 }),
             );
         }
+    });
+
+    it("routes repeated entries to the same feature with a fresh navigation nonce", () => {
+        const { utools } = createUtoolsEnvironment();
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
+        const onPluginEnter = utools.onPluginEnter.mock.calls[0][0];
+        vi.spyOn(Math, "random").mockReturnValueOnce(0.1).mockReturnValueOnce(0.2);
+
+        for (let index = 0; index < 2; index++) {
+            onPluginEnter({
+                code: "ctool-hash-hash-customize",
+                type: "text",
+                payload: "hash",
+            });
+        }
+
+        expect(initializer.push).toHaveBeenCalledTimes(2);
+        expect(initializer.push.mock.calls[0][1]).toMatchObject({_t: "0.1", keyword: "hash"});
+        expect(initializer.push.mock.calls[1][1]).toMatchObject({_t: "0.2", keyword: "hash"});
     });
 });

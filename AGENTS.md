@@ -17,10 +17,10 @@
 
 ## 项目结构
 
--   `packages/ctool-core`：Vue 应用、工具页面、业务逻辑和共享 UI。
--   `packages/ctool-config`：工具、功能、分类、路由和 i18n 配置生成。
--   `packages/ctool-adapter/*`：浏览器、uTools、ZTools、Tauri 和 Web 宿主适配。
--   共享能力放在 `ctool-core` 或 `ctool-config`；宿主差异放在对应适配器。
+-   `packages/dtool-core`：Vue 应用、工具页面、业务逻辑和共享 UI。
+-   `packages/dtool-config`：工具、功能、分类、路由和 i18n 配置生成。
+-   `packages/dtool-adapter/*`：浏览器、uTools、ZTools、Tauri 和 Web 宿主适配。
+-   共享能力放在 `dtool-core` 或 `dtool-config`；宿主差异放在对应适配器。
 -   不手工修改 `dist`、`_release` 或其他生成目录。
 
 ## 依赖与命令

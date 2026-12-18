@@ -60,13 +60,13 @@ jobs:
             - name: Checkout Dist File
               uses: actions/checkout@v3
               with:
-                  path: packages/ctool-core/dist
+                  path: packages/dtool-core/dist
                   ref: gh-pages
 
             - name: Release Adapter Platform
               run: |
                   pnpm run initialize
-                  ls -lha packages/ctool-core/dist
+                  ls -lha packages/dtool-core/dist
                   node release.cjs clear
                   node release.cjs init
                   pnpm run only-release
@@ -137,16 +137,16 @@ jobs:
             - name: Checkout Dist File
               uses: actions/checkout@v3
               with:
-                  path: packages/ctool-core/dist
+                  path: packages/dtool-core/dist
                   ref: gh-pages
 
             - name: Release Adapter Platform
               run: |
                   pnpm run initialize
-                  ls packages/ctool-core/dist
+                  ls packages/dtool-core/dist
                   node release.cjs clear
                   node release.cjs init
-                  pnpm --filter ctool-adapter-tauri run platform-release
+                  pnpm --filter dtool-adapter-tauri run platform-release
                   ls ./_release/
                   node release.cjs get
 

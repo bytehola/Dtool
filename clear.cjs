@@ -3,16 +3,16 @@ const { rmSync } = require("fs");
 
 
 const lists = [
-    "packages/ctool-adapter/base",
-    "packages/ctool-adapter/chrome",
-    "packages/ctool-adapter/edge",
-    "packages/ctool-adapter/firefox",
-    "packages/ctool-adapter/tauri",
-    "packages/ctool-adapter/utools",
-    "packages/ctool-adapter/web",
-    "packages/ctool-config",
-    "packages/ctool-core",
-    "packages/ctool-site",
+    "packages/dtool-adapter/base",
+    "packages/dtool-adapter/chrome",
+    "packages/dtool-adapter/edge",
+    "packages/dtool-adapter/firefox",
+    "packages/dtool-adapter/tauri",
+    "packages/dtool-adapter/utools",
+    "packages/dtool-adapter/web",
+    "packages/dtool-config",
+    "packages/dtool-core",
+    "packages/dtool-site",
 ];
 
 lists.forEach(item => {

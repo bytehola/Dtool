@@ -1,14 +1,14 @@
 import type {VercelRequest, VercelResponse} from '@vercel/node';
 import {IncomingMessage, ServerResponse, ClientRequest} from "http";
 import httpProxy from "http-proxy";
-import {proxy as proxyConfig} from "ctool-config";
+import {proxy as proxyConfig} from "dtool-config";
 import url from "url";
 
 export default function (request: VercelRequest | IncomingMessage, response: VercelResponse | ServerResponse) {
     const headers = {
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "GET, POST, PATCH, PUT, DELETE, OPTIONS",
-        "Access-Control-Allow-Headers": "Ctool-Proxy-Url,Authorization, Content-Type, If-Match, If-Modified-Since, If-None-Match, If-Unmodified-Since, X-CSRF-TOKEN, X-Requested-With",
+        "Access-Control-Allow-Headers": "Dtool-Proxy-Url,Authorization, Content-Type, If-Match, If-Modified-Since, If-None-Match, If-Unmodified-Since, X-CSRF-TOKEN, X-Requested-With",
         "Access-Control-Allow-Credentials": "true",
     }
     // option 请求
@@ -17,7 +17,7 @@ export default function (request: VercelRequest | IncomingMessage, response: Ver
         response.end("")
         return
     }
-    const proxyUrl = (request.headers['ctool-proxy-url'] || "").toString()
+    const proxyUrl = (request.headers['dtool-proxy-url'] || "").toString()
     if (!proxyConfig.is(proxyUrl)) {
         response.writeHead(500)
         return response.end("500")
@@ -34,7 +34,7 @@ export default function (request: VercelRequest | IncomingMessage, response: Ver
 
     proxy.on('proxyReq', (proxyReq: ClientRequest) => {
         proxyReq.path = path as string;
-        proxyReq.removeHeader('ctool-proxy-url');
+        proxyReq.removeHeader('dtool-proxy-url');
     });
     proxy.on('proxyRes', (proxyRes: IncomingMessage) => {
         Object.keys(headers).forEach(name => {

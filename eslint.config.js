@@ -20,9 +20,9 @@ export default antfu({
         "**/src-tauri/**",
         "**/buildDataTemp.ts",
         "**/buildTypeTemp.d.ts",
-        "**/ctool-core/src/tools/asn1/lib/**",
-        "**/ctool-core/src/helper/serialize/**",
-        "**/ctool-core/src/statics/**",
+        "**/dtool-core/src/tools/asn1/lib/**",
+        "**/dtool-core/src/helper/serialize/**",
+        "**/dtool-core/src/statics/**",
         "*.cjs",
         // Vercel serverless API（Node.js 环境，规则不同）
         "api/**",

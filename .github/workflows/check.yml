@@ -106,7 +106,7 @@ jobs:
                   NODE_OPTIONS: "--max_old_space_size=4096"
 
             - name: Initialize Tauri
-              run: pnpm --filter ctool-adapter-tauri run init
+              run: pnpm --filter dtool-adapter-tauri run init
 
             - name: Install Rust stable
               uses: dtolnay/rust-toolchain@stable
@@ -114,8 +114,8 @@ jobs:
             - name: Rust cache
               uses: Swatinem/rust-cache@v2
               with:
-                  workspaces: packages/ctool-adapter/tauri/src-tauri
+                  workspaces: packages/dtool-adapter/tauri/src-tauri
 
             - name: Cargo check
-              working-directory: packages/ctool-adapter/tauri/src-tauri
+              working-directory: packages/dtool-adapter/tauri/src-tauri
               run: cargo check --locked

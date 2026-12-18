@@ -4,12 +4,12 @@
 
 - Node.js：`26.14.0`
 - pnpm：`12.29.0`
-- 构建版本：`2.12.0`
+- 构建版本：`2.13.0`
 - 浏览器：独立无界面 Google Chrome 实例
 
 ## 自动化测试
 
-- `pnpm run test`：32 个测试文件、383 个测试全部通过。
+- `pnpm run test`：32 个测试文件、384 个测试全部通过。
 - `pnpm run check`：TypeScript 与 Vue 类型检查通过。
 - `pnpm run lint`：0 errors，188 个既有 warning。
 - `git diff --check`：无空白或补丁格式错误。
@@ -78,21 +78,21 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 
 ## GitHub Actions
 
-- `Check Ctool`：成功，Lint、345 个测试、类型检查和 Rust check 全部通过。
-- `build-ctool-core`：构建、uTools/ZTools 打包、后端校验、`gh-pages` 分支发布成功。
+- `Check Dtool`：成功，Lint、345 个测试、类型检查和 Rust check 全部通过。
+- `build-dtool-core`：构建、uTools/ZTools 打包、后端校验、`gh-pages` 分支发布成功。
 - 最新 2.11.2 CI：提交 `068101d`。
-- Check 运行：<https://github.com/bytehola/Ctool/actions/runs/50099085971>
-- Build 运行：<https://github.com/bytehola/Ctool/actions/runs/50099086199>
-- CI 产物：`ctool-host-packages`，包含 uTools 与 ZTools ZIP，约 13.8 MB。
+- Check 运行：<https://github.com/bytehola/Dtool/actions/runs/50099085971>
+- Build 运行：<https://github.com/bytehola/Dtool/actions/runs/50099086199>
+- CI 产物：`dtool-host-packages`，包含 uTools 与 ZTools ZIP，约 13.8 MB。
 - CI uTools SHA-256：`1b521dafbea64ce8e8a006df7b16c92f25f433a2f92af904c7fffc9b83e313ab`
 - CI ZTools SHA-256：`0097036a85c2d88e763e5fe51505932ec31adb394154f91ad66b4a2520c43e82`
 - CI uTools 包已重新下载、解压，并由真实 Chrome 加载验证页面内容。
-- 当前私有仓库计划不支持启用 GitHub Pages，因此 `https://bytehola.github.io/Ctool/` 暂不可访问。
+- 当前私有仓库计划不支持启用 GitHub Pages，因此 `https://bytehola.github.io/Dtool/` 暂不可访问。
 
 ## GitHub Release
 
 - 正式版本：`Ctool Plus v2.11.0`
-- 发布地址：<https://github.com/bytehola/Ctool/releases/tag/v2.11.0>
+- 发布地址：<https://github.com/bytehola/Dtool/releases/tag/v2.11.0>
 - 发布资产：13 个，覆盖 Chrome、Edge、Firefox、Web、uTools、ZTools、macOS arm64/x64、Windows 和 Linux。
 - Release 中的 uTools ZIP SHA-256：`6bddb0431cd5a15ef3cf0620d97c10203428beaf078d2cd403f428ccebaa122d`
 - Release 中的 ZTools ZIP SHA-256：`c5e300d17ccdf7801bc7ad5fa036201724a3958ed63b6758774d07f0c132c3ff`
@@ -100,7 +100,7 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 
 ### v2.11.1
 
-- 发布地址：<https://github.com/bytehola/Ctool/releases/tag/v2.11.1>
+- 发布地址：<https://github.com/bytehola/Dtool/releases/tag/v2.11.1>
 - 发布资产：14 个，额外包含 `SHA256SUMS`。
 - Tauri JS 与 Rust 版本已对齐，四个桌面平台构建全部成功。
 - Release 中全部资产已使用 `sha256sum -c SHA256SUMS` 校验通过。
@@ -109,7 +109,7 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 
 ## 2.11.1 开发验证
 
-- 品牌、Issue、Release、隐私和扩展清单链接已切换到 `bytehola/Ctool`。
+- 品牌、Issue、Release、隐私和扩展清单链接已切换到 `bytehola/Dtool`。
 - `main` 提交 `0f5ee96` 的 Check 和 build 工作流均成功。
 - CI Artifact 已按 `2.11.1` 生成，尚未创建新的正式 Tag 或 Release。
 
@@ -125,7 +125,7 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - 新增 `pnpm run verify:packages`。
 - 自动检查 uTools/ZTools ZIP 完整性、插件版本、`main`、`logo`、`preload`、静态功能指令数量和宿主专属字段。
 - 输出两个发布包的 SHA-256。
-- build-ctool-core 工作流在打包后自动执行该校验。
+- build-dtool-core 工作流在打包后自动执行该校验。
 
 ## 2.11.2 真实产物验证
 
@@ -134,18 +134,28 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - 88 个动态入口的 `description` 与 `explain` 均存在且内容一致。
 - 文本入口进入 `base64/encoder` 时保留 `keyword=hello+world` 和随机 `_t` 参数。
 - 内容入口进入 `time/timestamp` 时写入临时输入并保留随机 `_t` 参数。
-- 解压最终 `ctool_utools.zip` 后由真实 Chrome 加载，页面包含首页、哈希工具和 `sha512` 操作项。
+- 解压最终 `dtool_utools.zip` 后由真实 Chrome 加载，页面包含首页、哈希工具和 `sha512` 操作项。
 
 ### v2.11.2 Draft Release
 
 - 标签：`v2.11.2`，提交 `410620d`。
-- 发布工作流：<https://github.com/bytehola/Ctool/actions/runs/50102626284>
+- 发布工作流：<https://github.com/bytehola/Dtool/actions/runs/50102626284>
 - 工作流成功完成浏览器扩展、uTools/ZTools、macOS arm64/x64、Windows、Linux 和 SHA256SUMS 作业。
 - Draft Release 共 14 个资产，全部资产通过 `shasum -a 256 -c SHA256SUMS`。
 - Draft uTools ZIP SHA-256：`9adbfdbfe07e4ef453df1f8d97362129de4bda95be715ca6328e9768028ca752`
 - Draft ZTools ZIP SHA-256：`f1642879aa440cf2c23a3c3a28fa896cb2e1951b5897106ac1d5de2f60d4fade`
 - Draft uTools ZIP 已重新下载、解压并通过真实 Chrome 渲染验证。
 - 当前保持 draft，尚未正式公开，等待 uTools 人工导入验证。
+
+## 2.13.0 开发验证
+
+- 版本：`2.13.0`。
+- 完整技术重命名覆盖仓库、包名、目录、uTools 功能 code、环境变量、元数据、本地存储和发布资产。
+- 旧 uTools 功能 code、旧主入口和旧本地存储命名空间会在启动时迁移，再清理旧数据。
+- 32 个测试文件、384 个测试全部通过。
+- Lint、类型检查、生产构建和宿主包校验全部通过。
+- 本地 uTools ZIP SHA-256：`aae0e17eebfad06a739d968d6626bfaa89aff0a952b247f868820626b760fd69`
+- 本地 ZTools ZIP SHA-256：`a7d48996503e0efa596b52a1522eacd22a2742f8f779dd33673a040b5cadc1f1`
 
 ## 2.12.0 开发验证
 
@@ -192,7 +202,7 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 ### v2.11.3 Draft Release
 
 - 标签：`v2.11.3`，提交 `ec38116`。
-- 发布工作流：<https://github.com/bytehola/Ctool/actions/runs/50115188183>
+- 发布工作流：<https://github.com/bytehola/Dtool/actions/runs/50115188183>
 - 工作流成功完成浏览器扩展、uTools/ZTools、macOS arm64/x64、Windows、Linux 和 SHA256SUMS 作业。
 - Draft Release 共 14 个资产，全部资产通过 `shasum -a 256 -c SHA256SUMS`。
 - Draft uTools ZIP SHA-256：`8ba9b0e2cad7bd75d80b5f84f0031e92f1e316cf0b000d92ea2904811755cae1`
@@ -203,9 +213,9 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 ### v2.11.4 Draft Release
 
 - 标签：`v2.11.4`，提交 `5465e2b`。
-- Check：<https://github.com/bytehola/Ctool/actions/runs/50128971202>（成功，351 测试、类型检查、Rust check）。
-- Build：<https://github.com/bytehola/Ctool/actions/runs/50128971304>（成功）。
-- Release：<https://github.com/bytehola/Ctool/actions/runs/50129094541>（构建作业成功；仅 checksums 作业因 GitHub 账单额度未启动）。
+- Check：<https://github.com/bytehola/Dtool/actions/runs/50128971202>（成功，351 测试、类型检查、Rust check）。
+- Build：<https://github.com/bytehola/Dtool/actions/runs/50128971304>（成功）。
+- Release：<https://github.com/bytehola/Dtool/actions/runs/50129094541>（构建作业成功；仅 checksums 作业因 GitHub 账单额度未启动）。
 - 已从 draft 下载 13 个构建资产，本地生成并上传 `SHA256SUMS`，14 个资产全部通过校验。
 - Draft uTools ZIP SHA-256：`b66cee1c1a7165447b095327243636c2c1c4547c68c798b3cbf2ab31d95e0c17`
 - Draft ZTools ZIP SHA-256：`f57e55bb55d1710c3f8adaf2ed0fe1fefafe2606c637a2df835f25c8331e13ce`

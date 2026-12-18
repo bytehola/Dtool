@@ -1,0 +1,99 @@
+<template>
+    <HeightResize v-slot="{small,large}" ignore :append="['.dtool-page-option']" :reduce="10">
+        <Align direction="vertical">
+            <TextInput v-model="action.current.input" :height="small" upload="file" encoding/>
+            <Tabs
+                v-model="action.current.option.type"
+                class="dtool-page-option"
+                :lists="[{name:`advanced`,label:$t('main_ui_advanced')},{name:`simple`,label:$t('main_ui_simple')}]"
+            >
+                <Align>
+                    <Select v-model="action.current.option.mode" :options="modeLists"/>
+                    <Select v-model="action.current.option.key_size" :options="keySizeLists"/>
+                    <Select v-model="action.current.option.padding" :options="paddingLists"/>
+                    <Input v-model="action.current.option.key" :width="230" label="key">
+                        <template #append>
+                            <Select v-model="action.current.option.key_format" :options="formatLists" :width="80"/>
+                        </template>
+                    </Input>
+                    <Input v-model="action.current.option.iv" :width="270" label="iv" :disabled="action.current.option.mode === 'ECB'">
+                        <template #append>
+                            <Align>
+                                <Select v-model="action.current.option.iv_format" :options="formatLists" :width="80"/>
+                                <Tooltip :content="$t('aes_iv_auto_fill')">
+                                    <Bool v-model="action.current.option.fill" :disabled="action.current.option.mode === 'ECB'"/>
+                                </Tooltip>
+                            </Align>
+                        </template>
+                    </Input>
+                </Align>
+                <Input v-model="action.current.option.key" label="key"/>
+                <template #extra>
+                    <HelpTip link="https://github.com/brix/crypto-js"/>
+                </template>
+            </Tabs>
+            <TextOutput @success="action.save()" v-model="action.current.output" :allow="['base64','hex']" :content="output" :height="large"/>
+        </Align>
+    </HeightResize>
+</template>
+
+<script lang="ts" setup>
+import {useAction, initialize} from "@/store/action"
+import {createTextInput, createTextOutput} from "@/components/text"
+import Text from "@/helper/text"
+import {modeLists, paddingLists, keySizeLists, aes, Option, SecretFormat} from "../cryptoJS"
+import {watch} from "vue";
+
+const option: Option = {
+    iv: "",
+    type: "advanced",
+    key: "",
+    fill: true,
+    mode: "CBC",
+    padding: "Pkcs7",
+    key_size: "128",
+    key_format: "text",
+    iv_format: "text",
+}
+
+const formatLists: {value: SecretFormat, label: string}[] = [
+    {value: "text", label: $t("component_content_type_text")},
+    {value: "hex", label: $t("component_content_type_hex")},
+    {value: "base64", label: $t("component_content_type_base64")},
+]
+
+const action = useAction(await initialize({
+    input: createTextInput('text'),
+    option: option,
+    output: createTextOutput('base64'),
+}))
+
+const output = $computed(() => {
+    if (
+        action.current.input.text.isEmpty()
+        || action.current.option.key === ""
+        || (action.current.option.type === 'advanced' && action.current.option.mode !== 'ECB' && action.current.option.iv === "")
+    ) {
+        return Text.empty()
+    }
+    if (action.current.input.text.isError()) {
+        return action.current.input.text
+    }
+    try {
+
+        if (!action.current.input.text.isText()) {
+            throw new Error("input content must text / text file")
+        }
+        return Text.fromBase64(aes.encrypt(action.current.input.text.toBase64(), action.current.option))
+    } catch (e) {
+        return Text.fromError($error(e))
+    }
+})
+
+watch(() => output, (output) => {
+    if (output.isEmpty()) {
+        return
+    }
+    action.save()
+}, {immediate: true, deep: true})
+</script>

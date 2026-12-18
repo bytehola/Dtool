@@ -74,6 +74,6 @@
 ## #42 上架 ZTools
 
 - 状态：实验性发布包已实现，待 ZTools 客户端真机验证和商店上架。
-- 实现：新增 `ctool-adapter-ztools`，复用 uTools 兼容 API；preload 在 ZTools 环境中将 `window.ztools` 映射为 `window.utools`。
-- 产物：`_release/ctool_ztools.zip`，包含 ZTools 格式的 `plugin.json`、主页面、图标和 preload。
+- 实现：新增 `dtool-adapter-ztools`，复用 uTools 兼容 API；preload 在 ZTools 环境中将 `window.ztools` 映射为 `window.utools`。
+- 产物：`_release/dtool_ztools.zip`，包含 ZTools 格式的 `plugin.json`、主页面、图标和 preload。
 - 待办：使用 ZTools 开发者模式导入，验证动态功能、存储、路由和关键词搜索。

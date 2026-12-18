@@ -51,7 +51,7 @@ jobs:
 
             - name: Resolve build version
               run: |
-                  echo "CTOOL_VERSION=$(node -p 'require("./package.json").version')" >> "$GITHUB_ENV"
+                  echo "DTOOL_VERSION=$(node -p 'require("./package.json").version')" >> "$GITHUB_ENV"
 
             - name: Build Core
               run: |
@@ -61,8 +61,8 @@ jobs:
             - name: Package host artifacts
               run: |
                   node release.cjs init
-                  pnpm --filter ctool-adapter-utools run platform-release
-                  pnpm --filter ctool-adapter-ztools run platform-release
+                  pnpm --filter dtool-adapter-utools run platform-release
+                  pnpm --filter dtool-adapter-ztools run platform-release
 
             - name: Verify host artifacts
               run: pnpm run verify:packages
@@ -78,4 +78,4 @@ jobs:
               uses: peaceiris/actions-gh-pages@v4
               with:
                   github_token: ${{ secrets.GITHUB_TOKEN }}
-                  publish_dir: ./packages/ctool-core/dist
+                  publish_dir: ./packages/dtool-core/dist

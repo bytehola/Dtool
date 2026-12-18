@@ -1,16 +1,21 @@
 # Dtool - 程序开发常用工具（增强版）
 
-基于 [baiy/Ctool](https://github.com/baiy/Ctool) 的增强维护版本，持续修复社区反馈的问题并添加新功能。
+Dtool 是独立维护的多平台开发工具集合，核心代码来自 [nidhogg1024/Ctool](https://github.com/nidhogg1024/Ctool)，原始项目为 [baiy/Ctool](https://github.com/baiy/Ctool)。
 
-原项目近一年更新极少（2025 年仅 2 次 commit），100+ issue 处于无人处理状态。本仓库积极响应社区需求，保持活跃更新。
+项目已完成仓库、包名、发布资产、uTools 功能 code、环境变量和存储标识的 Dtool 技术重命名。旧 Ctool 标识只保留在升级迁移代码中，用于保留已有用户配置。
 
-**在线体验**：https://ctool-plus.nidhogglab.top/
+使用过程中的任何问题或需要新工具，欢迎提交 [Issue](https://github.com/bytehola/Dtool/issues)
 
-使用过程中的任何问题或需要新工具，欢迎提交 [Issue](https://github.com/bytehola/Ctool/issues)
+## 项目优势
 
-## 相比原版的增强
+- **持续维护**：集中处理上游长期未修复的 Issue，并补充回归测试。
+- **多端统一**：共享核心、配置和工具实现，分别适配 Chrome、Edge、Firefox、uTools、ZTools、Web 与 Tauri。
+- **uTools 深度适配**：动态功能、完整关键词、自定义关键词、内容识别和冷启动路由均有专门实现。
+- **工程验证完整**：Lint、类型检查、自动化测试、生产构建、宿主包结构和 SHA-256 校验全部纳入发布流程。
+- **文档本地化**：uTools 官方文档和上游 Issue 覆盖情况保存在仓库内，便于持续维护。
 
-### 新增工具
+## 新增功能
+
 - **Chmod 权限计算器** — 可视化勾选矩阵生成八进制权限（rwx ↔ 755）
 - **密码生成器** — 自定义字符集、长度、批量生成，密码强度可视化
 - **User-Agent 解析器** — 解析浏览器、操作系统、设备、引擎信息
@@ -23,8 +28,11 @@
 - **Base32 编码/解码** — 新增 Base32 工具
 - **多行数字统计** — 多行数字求和、平均值等
 - **SQL 具名参数填充** — 支持 `:name` 风格的具名参数
+- **uTools 动态关键词配置** — 支持全部搜索、全部含内容识别、仅主入口和自定义关键词四种模式
+- **JSON 单次扫描压缩** — 支持空对象、空数组、注释、字符串转义和文件末尾注释
 
-### 改进
+## 改进
+
 - **JSON 工具 UX 重构** — 转实体类改为内联面板，语言按热门程度分层展示；新增格式转换快捷跳转
 - **工具分类重构** — 7 个语义化分类（加密/安全、编解码、数据处理、文本工具、网络/Web、开发辅助、生成器），消灭"其他"分类和工具重复
 - **randomString 安全性提升** — 底层换用 `crypto.getRandomValues()`
@@ -35,7 +43,8 @@
 - 网络带宽换算
 - 升级 Tauri v1 → v2，支持 macOS 26（Tahoe）
 
-### Bug 修复
+## 修复问题
+
 - CRC16 Modbus 校验结果字节序错误
 - 正则表达式「常用」选择覆盖而非追加
 - Base64 解码不兼容 URL 编码的输入
@@ -51,19 +60,15 @@
 
 ## 安装使用
 
-### 在线版
-
-https://ctool-plus.nidhogglab.top/
-
 ### 桌面客户端（macOS / Windows）
 
-- [点击下载](https://github.com/bytehola/Ctool/releases)
+- [点击下载](https://github.com/bytehola/Dtool/releases)
 
 > **macOS 用户注意**：首次打开可能提示"已损坏，无法打开"，这是因为应用未经 Apple 付费签名。请在终端执行以下命令后重新打开：
 >
 > ```bash
 > # 对下载的 DMG 文件执行
-> xattr -cr ~/Downloads/ctool_tauri_mac_arm64.dmg
+> xattr -cr ~/Downloads/dtool_tauri_mac_arm64.dmg
 >
 > # 如果安装到 Applications 后仍提示，再执行
 > xattr -cr "/Applications/Dtool.app"
@@ -73,38 +78,32 @@ https://ctool-plus.nidhogglab.top/
 
 ### 浏览器扩展
 
-原版扩展商店链接（由原作者维护，不含增强功能）：
-
-- [Chrome 应用商店](https://chrome.google.com/webstore/detail/ipfcebkfhpkjeikaammlkcnalknjahmh)
-- [微软 Edge 应用商店](https://microsoftedge.microsoft.com/addons/detail/cihekagpnnadjjplgljkmkpcfiopfplc)
-- [火狐 Firefox 应用商店](https://addons.mozilla.org/zh-CN/firefox/addon/ctool/)
-
-> 增强版浏览器扩展可从 [Releases](https://github.com/bytehola/Ctool/releases) 下载 zip 文件手动加载
+Dtool 尚未建立独立的应用商店条目。请从 [Releases](https://github.com/bytehola/Dtool/releases) 下载 Chrome、Edge 或 Firefox 的 ZIP 包并按宿主要求手动加载。
 
 ### uTools
 
-可从当前 Release 下载 `ctool_utools.zip`，也可以运行以下命令在本地生成：
+可从当前 Release 下载 `dtool_utools.zip`，也可以运行以下命令在本地生成：
 
 ```bash
-CTOOL_VERSION=2.12.0 pnpm run build
-CTOOL_VERSION=2.12.0 pnpm --filter ctool-adapter-utools run platform-release
+DTOOL_VERSION=2.13.0 pnpm run build
+DTOOL_VERSION=2.13.0 pnpm --filter dtool-adapter-utools run platform-release
 ```
 
-生成的文件位于 `_release/ctool_utools.zip`。解压后在 uTools 开发者工具中导入其中的 `plugin.json`，安装为本地插件。
+生成的文件位于 `_release/dtool_utools.zip`。解压后在 uTools 开发者工具中导入其中的 `plugin.json`，安装为本地插件。
 
 首次启动会建立全部功能的搜索入口，并保持与原版 Ctool 接近的关键词匹配范围。设置页支持以下模式：
 
 - **启用全部搜索**：所有功能均可通过关键词搜索，不启用输入内容识别。
 - **启用全部（含内容识别）**：额外启用时间戳、IP、Unicode 和二维码内容匹配。
-- **仅保留主入口**：适合觉得入口过多、只希望搜索 `Dtool`、`ctool` 或 `ctools` 的场景。
+- **仅保留主入口**：适合觉得入口过多、只希望搜索 `Dtool`、`dtool` 或 `dtools` 的场景。
 
 ### ZTools
 
-ZTools 与 uTools 使用相近的插件规范。本项目生成独立的 `ctool_ztools.zip`：
+ZTools 与 uTools 使用相近的插件规范。本项目生成独立的 `dtool_ztools.zip`：
 
 ```bash
-CTOOL_VERSION=2.12.0 pnpm run build
-CTOOL_VERSION=2.12.0 pnpm --filter ctool-adapter-ztools run platform-release
+DTOOL_VERSION=2.13.0 pnpm run build
+DTOOL_VERSION=2.13.0 pnpm --filter dtool-adapter-ztools run platform-release
 ```
 
 解压后通过 ZTools 的开发者模式加载目录。ZTools 兼容目前仍属于实验性功能，需要在对应客户端完成实际导入验证。
@@ -126,24 +125,23 @@ pnpm run dev
 pnpm run build
 
 # 打包桌面端（需要 Rust 环境，无法交叉编译，请在对应操作系统下运行）
-pnpm --filter ctool-adapter-tauri run platform-release
+pnpm --filter dtool-adapter-tauri run platform-release
 
 # 打包浏览器扩展
-pnpm --filter ctool-adapter-chrome run platform-release
-pnpm --filter ctool-adapter-edge run platform-release
-pnpm --filter ctool-adapter-firefox run platform-release
+pnpm --filter dtool-adapter-chrome run platform-release
+pnpm --filter dtool-adapter-edge run platform-release
+pnpm --filter dtool-adapter-firefox run platform-release
 ```
 
 > 打包文件存放位置: `/_release`
 
 ### 部署在线版到 Cloudflare
 
-在线版使用 Workers Static Assets 托管，域名为 `ctool-plus.nidhogglab.top`。
-部署需要 Node.js 22.18 或更高版本，以及拥有目标账号 Workers 和域名管理权限的 Cloudflare 登录。
+在线版使用 Workers Static Assets 托管。部署需要 Node.js 22.18 或更高版本，以及目标 Cloudflare 账号的 Workers 权限。部署完成后使用 Worker 的 `workers.dev` 地址，或由部署者在 Cloudflare 中绑定自定义域名。
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm --filter ctool-adapter-web exec cf auth login
+pnpm --filter dtool-adapter-web exec cf auth login
 
 # 构建并检查部署产物，不上传
 pnpm run deploy:cloudflare:check
@@ -152,8 +150,7 @@ pnpm run deploy:cloudflare:check
 pnpm run deploy:cloudflare
 ```
 
-部署配置位于 `packages/ctool-adapter/web/`：`cloudflare.config.ts` 定义目标账号、Worker 和域名，`wrangler.config.ts` 指定现有前端构建目录。
-在线版保留浏览器的跨域限制，需要代理的工具仍使用应用设置中的代理配置。
+部署配置位于 `packages/dtool-adapter/web/`：`cloudflare.config.ts` 定义目标账号和 Worker，`wrangler.config.ts` 指定现有前端构建目录。Web 默认代理使用同源 `/api/proxy`，部署到 Vercel 时由仓库内的 `api/proxy.ts` 提供。
 
 ## 更新日志
 

@@ -53,9 +53,9 @@ importers:
 
   .:
     dependencies:
-      ctool-config:
+      dtool-config:
         specifier: workspace:*
-        version: link:packages/ctool-config
+        version: link:packages/dtool-config
       http-proxy:
         specifier: ^1.18.1
         version: 1.18.1(debug@4.4.3(supports-color@10.2.2))
@@ -79,7 +79,7 @@ importers:
         specifier: 'catalog:'
         version: 5.6.2
 
-  packages/ctool-adapter/base:
+  packages/dtool-adapter/base:
     dependencies:
       zip-a-folder:
         specifier: ^1.1.5
@@ -95,14 +95,14 @@ importers:
         specifier: 'catalog:'
         version: 5.6.2
 
-  packages/ctool-adapter/chrome:
+  packages/dtool-adapter/chrome:
     dependencies:
-      ctool-adapter-base:
+      dtool-adapter-base:
         specifier: workspace:*
         version: link:../base
-      ctool-config:
+      dtool-config:
         specifier: workspace:*
-        version: link:../../ctool-config
+        version: link:../../dtool-config
     devDependencies:
       '@types/chrome':
         specifier: ^0.0.193
@@ -117,14 +117,14 @@ importers:
         specifier: 'catalog:'
         version: 5.6.2
 
-  packages/ctool-adapter/edge:
+  packages/dtool-adapter/edge:
     dependencies:
-      ctool-adapter-base:
+      dtool-adapter-base:
         specifier: workspace:*
         version: link:../base
-      ctool-config:
+      dtool-config:
         specifier: workspace:*
-        version: link:../../ctool-config
+        version: link:../../dtool-config
     devDependencies:
       '@types/chrome':
         specifier: ^0.0.193
@@ -139,14 +139,14 @@ importers:
         specifier: 'catalog:'
         version: 5.6.2
 
-  packages/ctool-adapter/firefox:
+  packages/dtool-adapter/firefox:
     dependencies:
-      ctool-adapter-base:
+      dtool-adapter-base:
         specifier: workspace:*
         version: link:../base
-      ctool-config:
+      dtool-config:
         specifier: workspace:*
-        version: link:../../ctool-config
+        version: link:../../dtool-config
     devDependencies:
       '@types/firefox-webext-browser':
         specifier: ^94.0.1
@@ -161,7 +161,7 @@ importers:
         specifier: 'catalog:'
         version: 5.6.2
 
-  packages/ctool-adapter/tauri:
+  packages/dtool-adapter/tauri:
     dependencies:
       '@tauri-apps/api':
         specifier: 'catalog:'
@@ -169,12 +169,12 @@ importers:
       '@tauri-apps/plugin-shell':
         specifier: 'catalog:'
         version: 2.6.0
-      ctool-adapter-base:
+      dtool-adapter-base:
         specifier: workspace:*
         version: link:../base
-      ctool-config:
+      dtool-config:
         specifier: workspace:*
-        version: link:../../ctool-config
+        version: link:../../dtool-config
     devDependencies:
       '@tauri-apps/cli':
         specifier: 'catalog:'
@@ -189,14 +189,14 @@ importers:
         specifier: 'catalog:'
         version: 5.6.2
 
-  packages/ctool-adapter/utools:
+  packages/dtool-adapter/utools:
     dependencies:
-      ctool-adapter-base:
+      dtool-adapter-base:
         specifier: workspace:*
         version: link:../base
-      ctool-config:
+      dtool-config:
         specifier: workspace:*
-        version: link:../../ctool-config
+        version: link:../../dtool-config
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -211,9 +211,9 @@ importers:
         specifier: ^3.0.0
         version: 3.0.0
 
-  packages/ctool-adapter/web:
+  packages/dtool-adapter/web:
     dependencies:
-      ctool-adapter-base:
+      dtool-adapter-base:
         specifier: workspace:*
         version: link:../base
     devDependencies:
@@ -233,12 +233,12 @@ importers:
         specifier: 4.136.0
         version: 4.136.0(@types/node@22.5.4)
 
-  packages/ctool-adapter/ztools:
+  packages/dtool-adapter/ztools:
     dependencies:
-      ctool-adapter-base:
+      dtool-adapter-base:
         specifier: workspace:*
         version: link:../base
-      ctool-adapter-utools:
+      dtool-adapter-utools:
         specifier: workspace:*
         version: link:../utools
     devDependencies:
@@ -252,7 +252,7 @@ importers:
         specifier: 'catalog:'
         version: 5.6.2
 
-  packages/ctool-config:
+  packages/dtool-config:
     dependencies:
       json5:
         specifier: ^2.2.3
@@ -280,7 +280,7 @@ importers:
         specifier: 'catalog:'
         version: 5.6.2
 
-  packages/ctool-core:
+  packages/dtool-core:
     dependencies:
       '@iarna/toml':
         specifier: ^2.2.5
@@ -360,27 +360,27 @@ importers:
       csv-stringify:
         specifier: ^6.2.3
         version: 6.5.1
-      ctool-adapter-base:
+      dtool-adapter-base:
         specifier: workspace:*
-        version: link:../ctool-adapter/base
-      ctool-adapter-chrome:
+        version: link:../dtool-adapter/base
+      dtool-adapter-chrome:
         specifier: workspace:*
-        version: link:../ctool-adapter/chrome
-      ctool-adapter-edge:
+        version: link:../dtool-adapter/chrome
+      dtool-adapter-edge:
         specifier: workspace:*
-        version: link:../ctool-adapter/edge
-      ctool-adapter-firefox:
+        version: link:../dtool-adapter/edge
+      dtool-adapter-firefox:
         specifier: workspace:*
-        version: link:../ctool-adapter/firefox
-      ctool-adapter-tauri:
+        version: link:../dtool-adapter/firefox
+      dtool-adapter-tauri:
         specifier: workspace:*
-        version: link:../ctool-adapter/tauri
-      ctool-adapter-utools:
+        version: link:../dtool-adapter/tauri
+      dtool-adapter-utools:
         specifier: workspace:*
-        version: link:../ctool-adapter/utools
-      ctool-config:
+        version: link:../dtool-adapter/utools
+      dtool-config:
         specifier: workspace:*
-        version: link:../ctool-config
+        version: link:../dtool-config
       dayjs:
         specifier: 'catalog:'
         version: 1.11.13
@@ -638,14 +638,14 @@ importers:
         specifier: ^3.2.4
         version: 3.2.4(typescript@5.6.2)
 
-  packages/ctool-site:
+  packages/dtool-site:
     dependencies:
-      ctool-adapter-base:
+      dtool-adapter-base:
         specifier: workspace:*
-        version: link:../ctool-adapter/base
-      ctool-config:
+        version: link:../dtool-adapter/base
+      dtool-config:
         specifier: workspace:*
-        version: link:../ctool-config
+        version: link:../dtool-config
       normalize.css:
         specifier: ^8.0.1
         version: 8.0.1

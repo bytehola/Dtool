@@ -10,7 +10,7 @@
             "src": "/privacy",
             "status": 302,
             "headers": {
-                "Location": "https://github.com/bytehola/Ctool/blob/main/PRIVACY"
+                "Location": "https://github.com/bytehola/Dtool/blob/main/PRIVACY"
             }
         }
     ]

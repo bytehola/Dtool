@@ -1,0 +1,15 @@
+.dtool-crontab-generate-layout {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 20px 10px;
+    align-items: center;
+}
+.dtool-crontab-generate-layout .dtool-input input {
+    text-align: center;
+}
+.dtool-crontab-generate-layout .dtool-input {
+    width: 60px;
+}
+.dtool-crontab-generate-layout .dtool-checkbox .dtool-bool{
+    height: 24px;
+}

@@ -69,12 +69,12 @@ jobs:
             - name: Release browser extensions + uTools
               run: |
                   node release.cjs init
-                  pnpm --filter ctool-adapter-chrome run platform-release
-                  pnpm --filter ctool-adapter-edge run platform-release
-                  pnpm --filter ctool-adapter-firefox run platform-release
-                  pnpm --filter ctool-adapter-web run platform-release
-                  pnpm --filter ctool-adapter-utools run platform-release
-                  pnpm --filter ctool-adapter-ztools run platform-release
+                  pnpm --filter dtool-adapter-chrome run platform-release
+                  pnpm --filter dtool-adapter-edge run platform-release
+                  pnpm --filter dtool-adapter-firefox run platform-release
+                  pnpm --filter dtool-adapter-web run platform-release
+                  pnpm --filter dtool-adapter-utools run platform-release
+                  pnpm --filter dtool-adapter-ztools run platform-release
                   ls -lh ./_release/
 
             - name: Upload Assets
@@ -171,7 +171,7 @@ jobs:
             - name: Rust cache
               uses: Swatinem/rust-cache@v2
               with:
-                  workspaces: packages/ctool-adapter/tauri/src-tauri
+                  workspaces: packages/dtool-adapter/tauri/src-tauri
 
             - name: Build core
               run: pnpm run build
@@ -183,7 +183,7 @@ jobs:
               run: |
                   pnpm run initialize
                   node release.cjs init
-                  pnpm --filter ctool-adapter-tauri run platform-release
+                  pnpm --filter dtool-adapter-tauri run platform-release
                   ls ./_release/
               env:
                   TAURI_TARGET: ${{ matrix.target }}

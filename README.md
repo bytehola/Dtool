@@ -60,21 +60,9 @@ Dtool 是独立维护的多平台开发工具集合，核心代码来自 [nidhog
 
 ## 安装使用
 
-### 桌面客户端（macOS / Windows）
+### 桌面客户端（Tauri，源码构建）
 
-- [点击下载](https://github.com/bytehola/Dtool/releases)
-
-> **macOS 用户注意**：首次打开可能提示"已损坏，无法打开"，这是因为应用未经 Apple 付费签名。请在终端执行以下命令后重新打开：
->
-> ```bash
-> # 对下载的 DMG 文件执行
-> xattr -cr ~/Downloads/dtool_tauri_mac_arm64.dmg
->
-> # 如果安装到 Applications 后仍提示，再执行
-> xattr -cr "/Applications/Dtool.app"
-> ```
->
-> 或者：双击打开被拦截后，前往 **系统设置 → 隐私与安全性 → 安全性**，点击"仍要打开"。
+当前 Release 未包含 Tauri 安装包。请在目标操作系统安装 Rust 工具链后，按下方开发章节的 Tauri 命令本地构建。
 
 ### 浏览器扩展
 

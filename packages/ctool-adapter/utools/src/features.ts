@@ -27,11 +27,19 @@ export type UtoolsFeatureSnapshot = {
 
 export type Translate = (key: string) => string;
 
+type CustomizeFeatureOptions = {
+    includeGeneratedKeywords?: boolean;
+};
+
+const MAX_FUNCTION_COMMANDS = 5;
+const EXACT_KEYWORD_PATTERN_PREFIX = "/^(?:";
+const EXACT_KEYWORD_PATTERN_SUFFIX = ")$/i";
+
 export const primaryFeature: UtoolsFeature = {
     code: "ctool",
-    description: "程序开发常用工具（增强版）",
-    explain: "程序开发常用工具（增强版）",
-    cmds: ["ctool", "ctools", "ctool plus", "ctools-plus", "程序开发常用工具"],
+    description: "Dtool - 程序开发常用工具（增强版）",
+    explain: "Dtool - 程序开发常用工具（增强版）",
+    cmds: ["Dtool", "ctool", "ctools", "程序开发常用工具"],
 };
 
 export const releaseFeatures: UtoolsFeature[] = [primaryFeature];
@@ -51,7 +59,6 @@ const getFeatureExplanation = (feature: FeatureInterface, translate: Translate):
     return `${feature.tool.isSimple() ? "" : translate(`tool_${feature.tool.name}`) + " - "}${translate(`tool_${feature.tool.name}_${feature.name}`)}`;
 };
 
-const forbiddenCommandCharacterPattern = /[\\/:*?"<>|]/;
 const forbiddenCommandCharacters = /[\\/:*?"<>|]/g;
 
 const normalizeSearchTerms = (terms: string[]): string[] => {
@@ -110,7 +117,7 @@ export const buildFeatureCommands = (feature: FeatureInterface, translate: Trans
     // uTools 当前最多使用每个功能的前 5 个字符串指令。先放功能名称，再补充实际搜索词。
     return normalizeSearchTerms(
         buildFeatureSearchTerms(feature, translate).map(toCommandName),
-    ).slice(0, 5);
+    ).slice(0, MAX_FUNCTION_COMMANDS);
 };
 
 export const buildAllFeatureItems = (translate: Translate): FeatureItem[] => {
@@ -147,14 +154,27 @@ export const isContentTriggerFeatureCode = (code: string): boolean => {
     return contentTriggerFeatureCodes.has(code);
 };
 
-export const toCustomizeFeature = ({ feature, cmds }: FeatureItem, translate: Translate): UtoolsFeature => {
-    const stringCommands = normalizeCommands(cmds);
-    const normalizedStringCommands = new Set(stringCommands);
-    const extraSearchTerms = normalizeSearchTerms([
-        ...cmds,
-        ...buildFeatureSearchTerms(feature, translate),
-    ]).filter(term => forbiddenCommandCharacterPattern.test(term)
-        || !normalizedStringCommands.has(term));
+export const toCustomizeFeature = (
+    { feature, cmds }: FeatureItem,
+    translate: Translate,
+    { includeGeneratedKeywords = true }: CustomizeFeatureOptions = {},
+): UtoolsFeature => {
+    const stringCommands = normalizeCommands(cmds).slice(0, MAX_FUNCTION_COMMANDS);
+    const stringCommandSet = new Set(stringCommands);
+    const searchTermSources = includeGeneratedKeywords
+        ? [...cmds, ...buildFeatureSearchTerms(feature, translate)]
+        : cmds;
+    const extraSearchTerms = normalizeSearchTerms(
+        searchTermSources.flatMap(term => {
+            const normalizedTerm = toCommandName(term);
+            if (normalizedTerm === "") {
+                return [];
+            }
+            return normalizedTerm === term
+                ? [normalizedTerm]
+                : [normalizedTerm, term];
+        }),
+    ).filter(term => !stringCommandSet.has(term));
     const explanation = getFeatureExplanation(feature, translate);
 
     return {
@@ -169,7 +189,7 @@ export const toCustomizeFeature = ({ feature, cmds }: FeatureItem, translate: Tr
                     ? [{
                         type: "regex" as const,
                         label: toCommandName(explanation),
-                        match: `/^(?:${extraSearchTerms.map(escapeRegExp).join("|")})$/i`,
+                        match: `${EXACT_KEYWORD_PATTERN_PREFIX}${extraSearchTerms.map(escapeRegExp).join("|")}${EXACT_KEYWORD_PATTERN_SUFFIX}`,
                     }]
                     : []
             ),
@@ -186,6 +206,62 @@ export const getStringCommands = (cmds: unknown): string[] => {
         return [];
     }
     return cmds.filter((item): item is string => typeof item === "string");
+};
+
+const parseExactKeywordPattern = (match: string): string[] => {
+    if (!match.startsWith(EXACT_KEYWORD_PATTERN_PREFIX) || !match.endsWith(EXACT_KEYWORD_PATTERN_SUFFIX)) {
+        return [];
+    }
+    const source = match.slice(
+        EXACT_KEYWORD_PATTERN_PREFIX.length,
+        -EXACT_KEYWORD_PATTERN_SUFFIX.length,
+    );
+    if (source === "") {
+        return [];
+    }
+
+    const escapedTerms: string[] = [];
+    let currentTerm = "";
+    for (let index = 0; index < source.length; index++) {
+        const character = source[index];
+        if (character === "\\" && index + 1 < source.length) {
+            currentTerm += character + source[index + 1];
+            index++;
+            continue;
+        }
+        if (character === "|") {
+            escapedTerms.push(currentTerm);
+            currentTerm = "";
+            continue;
+        }
+        currentTerm += character;
+    }
+    escapedTerms.push(currentTerm);
+
+    return escapedTerms
+        .map(term => term.replace(/\\(.)/g, "$1"))
+        .filter(term => term !== "");
+};
+
+export const getFeatureKeywords = (cmds: unknown): string[] => {
+    if (!Array.isArray(cmds)) {
+        return [];
+    }
+    const regexKeywords = cmds.flatMap(command => {
+        if (
+            command !== null
+            && typeof command === "object"
+            && (command as {type?: unknown}).type === "regex"
+            && typeof (command as {match?: unknown}).match === "string"
+        ) {
+            return parseExactKeywordPattern((command as {match: string}).match);
+        }
+        return [];
+    });
+    return normalizeSearchTerms([
+        ...getStringCommands(cmds),
+        ...regexKeywords,
+    ]);
 };
 
 export const isLegacyMainFeature = (feature: UtoolsFeatureSnapshot): boolean => {

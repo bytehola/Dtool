@@ -64,7 +64,7 @@ export default class implements Transform {
                 name: 'namespace',
                 description: 'Namespace',
                 type: "string",
-                defaultValue: "Ctool"
+                defaultValue: "Dtool"
             },
             {
                 name: 'className',

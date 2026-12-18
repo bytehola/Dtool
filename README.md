@@ -1,4 +1,4 @@
-# Ctool Plus - 程序开发常用工具（增强版）
+# Dtool - 程序开发常用工具（增强版）
 
 基于 [baiy/Ctool](https://github.com/baiy/Ctool) 的增强维护版本，持续修复社区反馈的问题并添加新功能。
 
@@ -66,7 +66,7 @@ https://ctool-plus.nidhogglab.top/
 > xattr -cr ~/Downloads/ctool_tauri_mac_arm64.dmg
 >
 > # 如果安装到 Applications 后仍提示，再执行
-> xattr -cr /Applications/ctool.app
+> xattr -cr "/Applications/Dtool.app"
 > ```
 >
 > 或者：双击打开被拦截后，前往 **系统设置 → 隐私与安全性 → 安全性**，点击"仍要打开"。
@@ -96,7 +96,7 @@ CTOOL_VERSION=2.11.5 pnpm --filter ctool-adapter-utools run platform-release
 
 - **启用全部搜索**：所有功能均可通过关键词搜索，不启用输入内容识别。
 - **启用全部（含内容识别）**：额外启用时间戳、IP、Unicode 和二维码内容匹配。
-- **仅保留主入口**：适合觉得入口过多、只希望搜索 `ctool` 或 `ctools` 的场景。
+- **仅保留主入口**：适合觉得入口过多、只希望搜索 `Dtool`、`ctool` 或 `ctools` 的场景。
 
 ### ZTools
 

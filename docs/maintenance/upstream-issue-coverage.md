@@ -9,6 +9,7 @@
 | [#385](https://github.com/baiy/Ctool/issues/385) | uTools 概率不直达功能 | 已覆盖 | 随机 `_t` 参数与全量路由测试 |
 | [#396](https://github.com/baiy/Ctool/issues/396) | uTools 冷启动未应用工具 | 已覆盖 | 全量动态功能路由测试 |
 | [#345](https://github.com/baiy/Ctool/issues/345) | URL 解码把 `+` 变为空格 | 已验证 | Base64、百分号编码和多字节 UTF-8 测试 |
+| [#348](https://github.com/baiy/Ctool/issues/348) | uTools 搜索关键字出现重复结果 | 已覆盖 | `json` 唯一结果、标签唯一性和关键词匹配源不重叠测试 |
 | [#426](https://github.com/baiy/Ctool/issues/426) | JSON 转 Text 时纯中文解析失败 | 已有回归测试 | `Serialize.formJson("你好\n世界")` |
 | [#431](https://github.com/baiy/Ctool/issues/431) | 无法输入时间戳 | 已验证 | Unix 秒时间戳转换测试 |
 | [#433](https://github.com/baiy/Ctool/issues/433) | macOS 无法粘贴时间戳 | 已验证 | `1767196800` 转换测试 |

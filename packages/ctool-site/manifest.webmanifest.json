@@ -1,6 +1,6 @@
 {
-    "name": "Ctool",
-    "short_name": "Ctool",
+    "name": "Dtool",
+    "short_name": "Dtool",
     "start_url": "/tool.html",
     "display": "standalone",
     "background_color": "#ffffff",

@@ -6,7 +6,7 @@
                     <div class="ctool-logo-image">
                         <Logo />
                     </div>
-                    <span class="ctool-site-name">Ctool</span>
+                    <span class="ctool-site-name">Dtool</span>
                 </a>
                 <div class="ctool-option">
                     <a href="https://github.com/bytehola/Ctool" rel="external nofollow noreferrer" target="_blank">
@@ -53,7 +53,7 @@
                         </a>
                     </div>
                     <a class="ctool-use-time ctool-hover-opacity" href="https://github.com/bytehola/Ctool">
-                        Ctool v{{ version }} {{ translation("main_last_updated") }}{{ formatDate(buildTimestamp) }}
+                        Dtool v{{ version }} {{ translation("main_last_updated") }}{{ formatDate(buildTimestamp) }}
                     </a>
                     <div class="ctool-platform">
                         <Tooltip :content="`Windows ${translation('application')}`">
@@ -175,13 +175,13 @@
             <p>{{ translation(`contribution_2`) }}</p>
             <a href="https://github.com/bytehola/Ctool" class="ctool-contribution-button ctool-hover-opacity">
                 <Github />
-                <span>Ctool Github</span>
+                <span>Dtool GitHub</span>
             </a>
             <a href="https://github.com/bytehola/Ctool/graphs/contributors" style="text-align: center" target="_blank">
                 <img src="https://contrib.rocks/image?repo=bytehola/Ctool" style="max-width: 90%" />
             </a>
         </section>
-        <p>© {{ new Date().getFullYear() }} Ctool, All rights reserved.</p>
+        <p>© {{ new Date().getFullYear() }} Dtool, All rights reserved.</p>
     </footer>
 </template>
 

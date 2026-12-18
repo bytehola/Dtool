@@ -1,6 +1,6 @@
 # 构建发布平台适配文件
 # 流程：push tag → 创建 draft release → 各 job 并行构建上传 → 手动到 GitHub Releases 发布
-name: release-ctool-adapter
+name: Release Dtool
 on:
     push:
         tags:

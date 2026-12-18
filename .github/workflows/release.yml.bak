@@ -1,5 +1,5 @@
 # 构建发布平台适配文件
-name: release-ctool-adapter
+name: Release Dtool
 on:
     push:
         tags:

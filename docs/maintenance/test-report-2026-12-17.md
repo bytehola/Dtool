@@ -207,6 +207,16 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - GitHub Actions 的 Check、Build、Release 均在步骤启动前因账户账单/额度限制失败，属于外部执行环境阻塞，不是代码失败。
 - 因无法完成远端多平台构建，未伪造 v2.11.5 Release 资产；源代码标签和本地宿主包保留。
 
+### v2.11.5 uTools 动态关键词修复
+
+- 根因：已配置搜索模式时仅在完全缺少托管动态功能才会重建，缺失入口或新增关键词不会重新应用；自定义关键词超过 5 个时留在字符串指令中，会被 uTools 忽略。
+- 修复：`search` / `all` 模式每次启动幂等同步动态功能；关键词配置页回显正则中的动态关键词；保存自定义关键词时仅保留前 5 个功能指令，其余自动转入精确匹配指令。
+- 本地验证：29 个测试文件、373 个测试、Lint、类型检查、生产构建和宿主包校验全部通过。
+- 产品显示名统一为 `Dtool`，并增加核心页面、uTools、浏览器扩展和 Tauri 的品牌回归测试。
+- 本地 uTools ZIP SHA-256：`8ac9e63fd842ae4fe577804ce322e832f7d48a5cd90a7092c243af17d9f5ffc0`
+- 本地 ZTools ZIP SHA-256：`445837ba673bf1d93c8c05d24985331fac37781258970870f7cdb413254f72bf`
+- 当前 macOS 辅助功能未授权（`AXIsProcessTrusted = false`），无法自动操作 uTools 图形界面完成真机搜索验证；需在已授权或手动操作环境中导入最新 ZIP 复验。
+
 ## 未完成的验证
 
 `_release/ctool_utools.zip` 仍需要在 uTools 开发者工具中手动导入，并验证：

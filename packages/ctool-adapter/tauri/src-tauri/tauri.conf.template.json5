@@ -1,7 +1,7 @@
 {
     // Tauri v2 配置文件模板
     // ##version## 和 ##description## 由构建脚本替换
-    "productName": "ctool",
+    "productName": "Dtool",
     "version": "##version##",
     "mainBinaryName": "ctool",
     "identifier": "org.baiy.ctool-tauri",
@@ -20,7 +20,7 @@
                 "fullscreen": false,
                 "height": 650,
                 "resizable": true,
-                "title": "Ctool 程序开发常用工具",
+                "title": "Dtool - 程序开发常用工具",
                 "width": 900
             }
         ]

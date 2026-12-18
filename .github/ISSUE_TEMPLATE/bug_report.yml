@@ -27,7 +27,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Ctool 版本
+      label: Dtool 版本
       placeholder: 例如 2.11.0
     validations:
       required: true

@@ -1,5 +1,5 @@
 # 编译核心文件 发布到 github page 用于测试
-name: build-ctool-core
+name: Build Dtool
 on:
     push:
         branches:
@@ -70,7 +70,7 @@ jobs:
             - name: Upload host packages
               uses: actions/upload-artifact@v7
               with:
-                  name: ctool-host-packages
+                  name: dtool-host-packages
                   path: _release/*.zip
                   if-no-files-found: error
 

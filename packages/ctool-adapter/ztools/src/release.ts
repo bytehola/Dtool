@@ -12,7 +12,7 @@ cpSync(join(__dirname, "../../utools/resources"), tempPath, {recursive: true});
 
 const utoolsPlugin = JSON.parse(readFileSync(join(tempPath, "plugin.json"), "utf-8"));
 const ztoolsPlugin = {
-    name: "ctool-plus",
+    name: "dtool",
     title: utoolsPlugin.pluginName,
     description: utoolsPlugin.description,
     version: version(),

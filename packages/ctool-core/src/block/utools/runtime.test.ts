@@ -4,7 +4,6 @@ import {
     buildAllFeatureItems,
     buildContentTriggerFeatures,
     buildLegacyDynamicFeatures,
-    getStringCommands,
     legacyMainFeature,
     releaseFeatures,
     runtime,
@@ -92,9 +91,9 @@ describe("uTools keyword defaults", () => {
     it("keeps the release manifest limited to the main entry", () => {
         expect(releaseFeatures).toEqual([{
             code: "ctool",
-            description: "程序开发常用工具（增强版）",
-            explain: "程序开发常用工具（增强版）",
-            cmds: ["ctool", "ctools", "ctool plus", "ctools-plus", "程序开发常用工具"],
+            description: "Dtool - 程序开发常用工具（增强版）",
+            explain: "Dtool - 程序开发常用工具（增强版）",
+            cmds: ["Dtool", "ctool", "ctools", "程序开发常用工具"],
         }]);
     });
 
@@ -110,6 +109,43 @@ describe("uTools keyword defaults", () => {
         expect(utools.removeFeature).not.toHaveBeenCalled();
         expect(storage.setNoVersion)
             .toHaveBeenCalledWith(featureConfigurationModeKey, "search", 0);
+    });
+
+    it("synchronizes missing generated features when search mode is already configured", () => {
+        const existingFeature = buildLegacyDynamicFeatures(translate)[0];
+        const { features, utools } = createUtoolsEnvironment([existingFeature]);
+        const { initializer } = createInitializer("search");
+
+        runtime.initialize(initializer as any);
+
+        expect(features.size).toBe(allToolFeatures.length);
+        expect(features.has(existingFeature.code)).toBe(true);
+        expect(utools.setFeature).toHaveBeenCalledTimes(allToolFeatures.length - 1);
+    });
+
+    it("restores missing content triggers when all mode is already configured", () => {
+        const existingFeature = buildLegacyDynamicFeatures(translate)[0];
+        const { features, utools } = createUtoolsEnvironment([existingFeature]);
+        const { initializer } = createInitializer("all");
+        const contentTriggerCount = buildContentTriggerFeatures(translate).length;
+
+        runtime.initialize(initializer as any);
+
+        expect(features.size).toBe(allToolFeatures.length + contentTriggerCount);
+        expect([...features.keys()].filter(code => code.endsWith("-content"))).toHaveLength(contentTriggerCount);
+        expect(utools.setFeature).toHaveBeenCalledTimes(allToolFeatures.length + contentTriggerCount - 1);
+    });
+
+    it("keeps explicit custom configurations untouched on startup", () => {
+        const existingFeature = buildLegacyDynamicFeatures(translate)[0];
+        const { features, utools } = createUtoolsEnvironment([existingFeature]);
+        const { initializer } = createInitializer("custom");
+
+        runtime.initialize(initializer as any);
+
+        expect([...features.values()]).toEqual([existingFeature]);
+        expect(utools.setFeature).not.toHaveBeenCalled();
+        expect(utools.removeFeature).not.toHaveBeenCalled();
     });
 
     it("writes both current description and legacy explain fields", () => {
@@ -142,6 +178,21 @@ describe("uTools keyword defaults", () => {
 
         expect(keywordMatch?.match).toContain("sha512");
         expect(keywordMatch?.match).toContain("sm3");
+    });
+
+    it("returns generated matching keywords to the keyword configuration UI", () => {
+        const keywordTranslate = (key: string) => key.endsWith("_keywords")
+            ? "md5,sha1,sha256,sha512,sm3"
+            : translate(key);
+        const hashFeature = buildLegacyDynamicFeatures(keywordTranslate)
+            .find(feature => feature.code === "ctool-hash-hash-customize");
+        createUtoolsEnvironment([hashFeature!]);
+        const { initializer } = createInitializer("custom");
+
+        runtime.initialize(initializer as any);
+
+        const keywords = runtime.getFeatures().get(getTool("hash").getFeature("hash"));
+        expect(keywords).toEqual(expect.arrayContaining(["sha512", "sm3", "ctool-hash"]));
     });
 
     it("escapes slashes in keyword match expressions", () => {
@@ -232,6 +283,42 @@ describe("uTools keyword defaults", () => {
             .toBe("manual-keyword");
     });
 
+    it("applies custom keywords beyond the five function command slots through regex matching", () => {
+        const { features } = createUtoolsEnvironment();
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
+        const feature = allToolFeatures[0];
+
+        runtime.setFeatures([{
+            feature,
+            cmds: ["one", "two", "three", "four", "five", "six"],
+        }]);
+
+        const savedCommands = features.get(`ctool-${feature.getKey()}-customize`)?.cmds as unknown[];
+        const stringCommands = savedCommands.filter((command): command is string => typeof command === "string");
+        const keywordMatcher = savedCommands.find((command): command is {type: string, match: string} => {
+            return typeof command === "object"
+                && command !== null
+                && (command as {type?: unknown}).type === "regex"
+                && typeof (command as {match?: unknown}).match === "string";
+        });
+
+        expect(stringCommands).toEqual(["one", "two", "three", "four", "five"]);
+        expect(keywordMatcher).toBeDefined();
+        expect(new RegExp(keywordMatcher!.match.slice(1, -2), "i").test("six")).toBe(true);
+    });
+
+    it("does not re-add removed default keywords when saving a custom configuration", () => {
+        const { features } = createUtoolsEnvironment();
+        const { initializer } = createInitializer();
+        runtime.initialize(initializer as any);
+        const feature = getTool("hash").getFeature("hash");
+
+        runtime.setFeatures([{feature, cmds: ["manual-keyword"]}]);
+
+        expect(features.get(`ctool-${feature.getKey()}-customize`)?.cmds).toEqual(["manual-keyword"]);
+    });
+
     it("restores minimal mode only after an explicit action", () => {
         const managedFeatures: DynamicFeature[] = [
             ...buildLegacyDynamicFeatures(translate).slice(0, 2),
@@ -262,7 +349,7 @@ describe("uTools keyword defaults", () => {
 
         runtime.setFeatures([{
             feature: allToolFeatures[0],
-            cmds: getStringCommands(existingFeature.cmds),
+            cmds: runtime.getFeatures().get(allToolFeatures[0]) || [],
         }]);
 
         expect(utools.setFeature).not.toHaveBeenCalled();

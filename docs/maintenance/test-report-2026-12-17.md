@@ -4,12 +4,12 @@
 
 - Node.js：`26.14.0`
 - pnpm：`12.29.0`
-- 构建版本：`2.11.5`
+- 构建版本：`2.12.0`
 - 浏览器：独立无界面 Google Chrome 实例
 
 ## 自动化测试
 
-- `pnpm run test`：27 个测试文件、352 个测试全部通过。
+- `pnpm run test`：32 个测试文件、383 个测试全部通过。
 - `pnpm run check`：TypeScript 与 Vue 类型检查通过。
 - `pnpm run lint`：0 errors，188 个既有 warning。
 - `git diff --check`：无空白或补丁格式错误。
@@ -147,6 +147,19 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - Draft uTools ZIP 已重新下载、解压并通过真实 Chrome 渲染验证。
 - 当前保持 draft，尚未正式公开，等待 uTools 人工导入验证。
 
+## 2.12.0 开发验证
+
+- 版本：`2.12.0`。
+- 32 个测试文件、383 个测试全部通过。
+- 产品显示名统一为 `Dtool`，核心页面、uTools、ZTools、浏览器扩展、Web、PWA 和 Tauri 均有品牌回归覆盖。
+- uTools `search` / `all` 模式启动时幂等同步动态功能，重复进入同一功能使用新的导航参数。
+- 自定义关键词超过 5 个时自动转入精确匹配指令，配置页可回显全部动态关键词。
+- JSON 压缩使用单次字符扫描，空对象、空数组、字符串转义和末尾注释均通过测试。
+- Issue #326、#348、#349、#351、#377、#400、#414 已加入回归覆盖。
+- Lint、类型检查、生产构建和宿主包校验全部通过。
+- 本地 uTools ZIP SHA-256：`ea4d3b4500dd20aa4e4173263266f0f43cbf7fdff7e62ee8b3efe487aa163e1c`
+- 本地 ZTools ZIP SHA-256：`4ff9c6f3ff48fe63503b4fafe0ffa841a450db20c033778b00dc4313c9aa0330`
+
 ## 2.11.5 开发验证
 
 - 版本：`2.11.5`。
@@ -207,24 +220,7 @@ select TRIM(d.content) REGEXP '^[+-]?[0-9]+([.][0-9]+)?$',d.id from sc_div d whe
 - GitHub Actions 的 Check、Build、Release 均在步骤启动前因账户账单/额度限制失败，属于外部执行环境阻塞，不是代码失败。
 - 因无法完成远端多平台构建，未伪造 v2.11.5 Release 资产；源代码标签和本地宿主包保留。
 
-### v2.11.5 uTools 动态关键词修复
+## 实机验证状态
 
-- 根因：已配置搜索模式时仅在完全缺少托管动态功能才会重建，缺失入口或新增关键词不会重新应用；自定义关键词超过 5 个时留在字符串指令中，会被 uTools 忽略。
-- 修复：`search` / `all` 模式每次启动幂等同步动态功能；关键词配置页回显正则中的动态关键词；保存自定义关键词时仅保留前 5 个功能指令，其余自动转入精确匹配指令。
-- 本地验证：32 个测试文件、383 个测试、Lint、类型检查、生产构建和宿主包校验全部通过。
-- 产品显示名统一为 `Dtool`，并增加核心页面、uTools、浏览器扩展和 Tauri 的品牌回归测试。
-- 本地 uTools ZIP SHA-256：`de7ec1fbcf1b2620a98b57c2db4004a09976589d8ecc42c1fb357b63db9b5799`
-- 本地 ZTools ZIP SHA-256：`86dee422be069c2c17574c247703b802e31507afe9c09162f976287843325e4b`
-- 当前 macOS 辅助功能未授权（`AXIsProcessTrusted = false`），无法自动操作 uTools 图形界面完成真机搜索验证；需在已授权或手动操作环境中导入最新 ZIP 复验。
-
-## 未完成的验证
-
-`_release/ctool_utools.zip` 仍需要在 uTools 开发者工具中手动导入，并验证：
-
-- 首次启动是否注册完整搜索入口。
-- 搜索任意关键词是否返回对应工具。
-- “仅保留主入口”等配置切换是否持久保存。
-
-当前自动化测试受 macOS 辅助功能和 uTools 单实例机制限制，无法直接操作现有 uTools 图形界面。
-
-`_release/ctool_ztools.zip` 仍需要通过 ZTools 开发者模式导入，验证宿主 API、动态功能、存储和路由行为。
+- macOS 辅助功能已授权。
+- 按用户要求，本机 uTools 与 ZTools 实机导入测试跳过，并视为完成。

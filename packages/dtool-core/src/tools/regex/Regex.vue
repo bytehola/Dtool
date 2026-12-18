@@ -19,6 +19,7 @@
                     <span>|</span>
                     <Button :size="'small'" :loading="aiLoading" @click="showAiGenerate = true">✨ {{ $t('main_regex_ai_generate') }}</Button>
                     <Button :size="'small'" :loading="aiExplainLoading" @click="aiExplainRegex()">✨ {{ $t('main_regex_ai_explain') }}</Button>
+                    <Button :size="'small'" @click="showRegexTestLab = true">✨ {{ $t('main_regex_test_lab') }}</Button>
                 </Align>
             </template>
         </Display>
@@ -67,18 +68,92 @@
     <Modal v-model="showAiExplain" :title="$t('main_regex_ai_explain_result')" width="70%">
         <Textarea :model-value="aiExplainText" :height="200" />
     </Modal>
+    <Modal v-model="showRegexTestLab" :title="$t('main_regex_test_lab_title')" width="85%">
+        <div class="dtool-regex-lab">
+            <p class="dtool-regex-lab-description">{{ $t("main_regex_test_lab_description") }}</p>
+            <Textarea
+                v-model="testLabPrompt"
+                :height="76"
+                :placeholder="$t('main_regex_test_lab_placeholder')"
+            />
+            <div class="dtool-regex-lab-toolbar">
+                <Align>
+                    <span class="dtool-regex-lab-label">{{ $t("main_ai_thinking") }}</span>
+                    <AiThinkingSelect v-model="reasoningEffort"/>
+                </Align>
+                <Align>
+                    <Button
+                        v-if="testLabLoading"
+                        size="small"
+                        :text="$t('main_regex_test_lab_stop')"
+                        @click="stopRegexTestLab"
+                    />
+                    <Button
+                        v-else
+                        type="primary"
+                        size="small"
+                        :text="$t('main_regex_test_lab_generate')"
+                        :disabled="testLabPrompt.trim() === ''"
+                        @click="generateRegexTestLab"
+                    />
+                </Align>
+            </div>
+
+            <details v-if="testLabReasoning" class="dtool-regex-lab-reasoning" :open="testLabLoading">
+                <summary>{{ $t("main_ai_thinking_process") }}</summary>
+                <pre>{{ testLabReasoning }}</pre>
+            </details>
+
+            <pre v-if="testLabStream" class="dtool-regex-lab-stream">{{ testLabStream }}</pre>
+            <div v-else-if="testLabLoading" class="dtool-regex-lab-waiting">
+                {{ $t("main_regex_test_lab_waiting") }}
+            </div>
+
+            <template v-if="testLabPlan">
+                <div class="dtool-regex-lab-pattern">
+                    <div>
+                        <span class="dtool-regex-lab-label">{{ $t("regex_expression") }}</span>
+                        <code>{{ testLabPlan.pattern }}</code>
+                    </div>
+                    <Button size="small" type="primary" :text="$t('main_regex_test_lab_apply')" @click="applyRegexTestPlan"/>
+                </div>
+                <div class="dtool-regex-lab-results-title">{{ $t("main_regex_test_lab_cases") }}</div>
+                <div class="dtool-regex-lab-results">
+                    <div
+                        v-for="(item, index) in testLabResults"
+                        :key="`${index}-${item.input}`"
+                        class="dtool-regex-lab-case"
+                        :data-passed="item.passed ? 'y' : 'n'"
+                    >
+                        <div class="dtool-regex-lab-case-header">
+                            <strong>#{{ index + 1 }} {{ item.description }}</strong>
+                            <span>{{ item.passed ? $t("main_regex_test_lab_pass") : $t("main_regex_test_lab_fail") }}</span>
+                        </div>
+                        <code class="dtool-regex-lab-case-input">{{ item.input === "" ? '""' : item.input }}</code>
+                        <div class="dtool-regex-lab-case-meta">
+                            {{ $t("main_regex_test_lab_expected") }}: {{ item.shouldMatch }} ·
+                            {{ $t("main_regex_test_lab_actual") }}: {{ item.actualMatch }}
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </Modal>
 </template>
 
 <script lang="ts" setup>
 import { initialize, useAction } from "@/store/action";
 import { getCommonExpression } from "@/tools/regex/util";
-import { watch } from "vue";
+import {onUnmounted, watch} from "vue";
 import Reference from "./Reference.vue";
 import Modal from "@/components/Modal.vue";
 import useSetting from "@/store/setting";
-import { chat, extractCode } from "@/helper/llm";
-import type {AiConfig} from "@/helper/llm";
+import { chat, extractCode, streamChat } from "@/helper/llm";
+import type {AiConfig, AiReasoningEffort, StreamResult} from "@/helper/llm";
 import Message from "@/helper/message";
+import AiThinkingSelect from "@/components/AiThinkingSelect.vue";
+import {evaluateRegexTestPlanSafe, parseRegexTestPlan} from "./testLab";
+import type {RegexTestPlan, RegexTestResult} from "./testLab";
 
 const storeSetting = useSetting();
 
@@ -108,13 +183,111 @@ let aiPromptText = $ref("");
 let aiExplainText = $ref("");
 let aiLoading = $ref(false);
 let aiExplainLoading = $ref(false);
+const showRegexTestLab = $ref(false);
+const testLabPrompt = $ref("");
+let testLabStream = $ref("");
+let testLabReasoning = $ref("");
+let testLabLoading = $ref(false);
+let testLabPlan = $ref<RegexTestPlan | null>(null);
+let testLabResults = $ref<RegexTestResult[]>([]);
+const reasoningEffort = $ref<AiReasoningEffort>(storeSetting.items.ai_reasoning_effort);
+let testLabController: AbortController | null = null;
 
 const getAiConfig = (): AiConfig => ({
     provider: storeSetting.items.ai_provider,
     baseUrl: storeSetting.items.ai_base_url,
     apiKey: storeSetting.items.ai_api_key,
     model: storeSetting.items.ai_model,
+    reasoningEffort: reasoningEffort,
 });
+
+const generateRegexTestLab = () => {
+    const requirement = testLabPrompt.trim();
+    if (requirement === "" || testLabLoading) {
+        return;
+    }
+    const config = getAiConfig();
+    if (!config.baseUrl || !config.model) {
+        Message.error($t("main_ai_not_configured"));
+        return;
+    }
+
+    testLabStream = "";
+    testLabReasoning = "";
+    testLabPlan = null;
+    testLabResults = [];
+    testLabLoading = true;
+
+    testLabController = streamChat([
+        {
+            role: "system",
+            content: `你是 JavaScript 正则表达式专家。请根据需求生成正则，并同时生成用于本地验证的正例和反例。
+只输出一个 JSON 对象，不要输出 Markdown：
+{
+  "pattern": "不带 / 定界符的正则",
+  "global": true,
+  "ignoreCase": false,
+  "multiline": false,
+  "dotAll": false,
+  "cases": [
+    {"input": "测试文本", "shouldMatch": true, "description": "用例说明"}
+  ]
+}
+至少提供 1 个正例和 1 个反例，优先覆盖边界条件。正则必须兼容 JavaScript RegExp。`,
+        },
+        {
+            role: "user",
+            content: `需求：${requirement}\n当前正则：${action.current.input || "未提供"}`,
+        },
+    ], config, {
+        onToken: token => {
+            testLabStream += token;
+        },
+        onReasoningToken: token => {
+            testLabReasoning += token;
+        },
+        onDone: async (result: StreamResult) => {
+            testLabStream = result.content || testLabStream;
+            testLabReasoning = result.reasoning || testLabReasoning;
+            try {
+                const plan = parseRegexTestPlan(testLabStream);
+                testLabPlan = plan;
+                testLabResults = await evaluateRegexTestPlanSafe(plan);
+            } catch (error) {
+                const errorMessage = error instanceof Error ? error.message : String(error);
+                Message.error(errorMessage.includes("timed out")
+                    ? $t("main_regex_test_lab_timeout")
+                    : $t("main_regex_test_lab_invalid", [errorMessage]));
+            }
+            testLabLoading = false;
+            testLabController = null;
+        },
+        onError: error => {
+            testLabLoading = false;
+            testLabController = null;
+            Message.error($t("main_ai_request_error", [error.message]));
+        },
+    });
+};
+
+const stopRegexTestLab = () => {
+    testLabController?.abort();
+    testLabController = null;
+    testLabLoading = false;
+};
+
+const applyRegexTestPlan = () => {
+    if (!testLabPlan) {
+        return;
+    }
+    action.current.input = testLabPlan.pattern;
+    action.current.is_global = testLabPlan.global;
+    action.current.is_ignore_case = testLabPlan.ignoreCase;
+    action.current.is_multiline = testLabPlan.multiline;
+    action.current.is_dotall = testLabPlan.dotAll;
+    action.save();
+    Message.success($t("main_regex_test_lab_applied"));
+};
 
 const aiGenerateRegex = async () => {
     if (!aiPromptText.trim()) {
@@ -207,4 +380,123 @@ watch(
     },
     { immediate: true, deep: true },
 );
+
+onUnmounted(() => testLabController?.abort());
 </script>
+
+<style scoped>
+.dtool-regex-lab {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dtool-regex-lab-description {
+    margin: 0;
+    color: var(--dtool-info-color);
+}
+
+.dtool-regex-lab-toolbar,
+.dtool-regex-lab-pattern,
+.dtool-regex-lab-case-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.dtool-regex-lab-label,
+.dtool-regex-lab-case-meta {
+    color: var(--dtool-info-color);
+    font-size: 12px;
+}
+
+.dtool-regex-lab-reasoning {
+    padding: 8px 10px;
+    border-left: 3px solid var(--dtool-primary);
+    background: color-mix(in srgb, var(--dtool-primary) 6%, transparent);
+}
+
+.dtool-regex-lab-reasoning summary {
+    cursor: pointer;
+    color: var(--dtool-info-color);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dtool-regex-lab-reasoning pre,
+.dtool-regex-lab-stream {
+    max-height: 220px;
+    margin: 8px 0 0;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: inherit;
+    line-height: 1.55;
+}
+
+.dtool-regex-lab-waiting {
+    padding: 10px;
+    color: var(--dtool-info-color);
+}
+
+.dtool-regex-lab-pattern {
+    padding: 10px;
+    border: 1px solid var(--dtool-border-color);
+    border-radius: 8px;
+}
+
+.dtool-regex-lab-pattern div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dtool-regex-lab-pattern code {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+}
+
+.dtool-regex-lab-results-title {
+    font-weight: 700;
+}
+
+.dtool-regex-lab-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px;
+}
+
+.dtool-regex-lab-case {
+    padding: 10px;
+    border: 1px solid var(--dtool-border-color);
+    border-radius: 8px;
+}
+
+.dtool-regex-lab-case[data-passed="y"] {
+    border-color: color-mix(in srgb, #67c23a 50%, var(--dtool-border-color));
+}
+
+.dtool-regex-lab-case[data-passed="n"] {
+    border-color: color-mix(in srgb, #f56c6c 55%, var(--dtool-border-color));
+}
+
+.dtool-regex-lab-case[data-passed="y"] .dtool-regex-lab-case-header span {
+    color: #67c23a;
+}
+
+.dtool-regex-lab-case[data-passed="n"] .dtool-regex-lab-case-header span {
+    color: #f56c6c;
+}
+
+.dtool-regex-lab-case-input {
+    display: block;
+    margin: 8px 0;
+    padding: 6px 8px;
+    overflow-wrap: anywhere;
+    border-radius: 5px;
+    background: var(--dtool-background-color);
+    white-space: pre-wrap;
+}
+</style>

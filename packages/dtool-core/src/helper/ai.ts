@@ -13,6 +13,8 @@ const AI_SUPPORTED_FEATURES = [
     {tool: "diffs", feature: "diffs"},
     {tool: "urlParse", feature: "urlParse"},
     {tool: "userAgent", feature: "userAgent"},
+    {tool: "copilot", feature: "copilot"},
+    {tool: "shell", feature: "shell"},
 ] as const satisfies ReadonlyArray<{ tool: ToolType, feature: FeatureType }>
 
 const aiFeatureMap = AI_SUPPORTED_FEATURES.reduce((map, item) => {

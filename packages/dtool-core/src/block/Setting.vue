@@ -147,6 +147,16 @@
                             <div class="dtool-ai-field-hint">{{ $t('main_ai_example', [aiGuideModel]) }}</div>
                         </div>
 
+                        <div class="dtool-ai-field">
+                            <label>{{ $t('main_ai_thinking') }}</label>
+                            <AiThinkingSelect
+                                :model-value="storeSetting.items.ai_reasoning_effort"
+                                :width="'100%'"
+                                @update:model-value="(value) => storeSetting.save('ai_reasoning_effort', value)"
+                            />
+                            <div class="dtool-ai-field-hint">{{ $t('main_ai_thinking_hint') }}</div>
+                        </div>
+
                         <div class="dtool-ai-field dtool-ai-field-full">
                             <label>{{ $t('main_ai_base_url') }}</label>
                             <Input
@@ -225,6 +235,7 @@ import Input from "@/components/ui/Input.vue";
 import Link from "@/components/ui/Link.vue";
 import Button from "@/components/ui/Button.vue";
 import InputNumber from "@/components/ui/InputNumber.vue";
+import AiThinkingSelect from "@/components/AiThinkingSelect.vue";
 import { defaultAiConfig, chat } from "@/helper/llm";
 import type {AiProvider, AiConfig} from "@/helper/llm";
 import Message from "@/helper/message";
@@ -274,6 +285,7 @@ const getAiConfig = (): AiConfig => ({
     baseUrl: storeSetting.items.ai_base_url,
     apiKey: storeSetting.items.ai_api_key,
     model: storeSetting.items.ai_model,
+    reasoningEffort: storeSetting.items.ai_reasoning_effort,
 })
 
 const aiProviderHint = $computed(() => {

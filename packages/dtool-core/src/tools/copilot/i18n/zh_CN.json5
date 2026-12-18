@@ -1,0 +1,23 @@
+{
+    "welcome_title": "Dtool Copilot",
+    "welcome_description": "解释代码、定位报错、优化 SQL、设计正则，或把开发任务拆成可执行步骤。",
+    "placeholder": "描述问题，或粘贴代码、SQL、报错和配置…",
+    "send": "发送",
+    "stop": "停止",
+    "clear": "清空对话",
+    "user": "你",
+    "assistant": "Copilot",
+    "thinking_process": "思考过程",
+    "send_hint": "⌘/Ctrl + Enter 发送",
+    "stopped": "已停止生成",
+    "empty_answer": "模型没有返回答案",
+    "model_unconfigured": "未配置模型",
+    "quick_explain_code": "解释代码",
+    "quick_explain_code_prompt": "解释下面这段代码的作用、关键逻辑和潜在问题：\n\n",
+    "quick_analyze_error": "分析报错",
+    "quick_analyze_error_prompt": "分析下面的报错，指出根因、排查步骤和修复建议：\n\n",
+    "quick_optimize_sql": "优化 SQL",
+    "quick_optimize_sql_prompt": "分析下面的 SQL，指出性能风险并给出优化后的 SQL：\n\n",
+    "quick_generate_tests": "生成测试",
+    "quick_generate_tests_prompt": "为下面这段代码生成正常、边界和异常场景测试：\n\n"
+}

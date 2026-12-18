@@ -121,5 +121,9 @@
     "configConvert": "Config Converter",
     "configConvert_configConvert_keywords": "json,yaml,toml,properties,convert,config",
     "stacktrace": "Stacktrace Formatter",
-    "stacktrace_stacktrace_keywords": "stack,trace,exception,error,log,debug"
+    "stacktrace_stacktrace_keywords": "stack,trace,exception,error,log,debug",
+    "copilot": "Copilot",
+    "copilot_copilot_keywords": "AI,assistant,chat,copilot,code,development,analysis,explain,review,fix",
+    "shell": "Shell Command Assistant",
+    "shell_shell_keywords": "shell,bash,zsh,powershell,cmd,terminal,command"
 }

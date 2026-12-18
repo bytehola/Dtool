@@ -131,5 +131,9 @@
     "configConvert": "配置格式互转",
     "configConvert_configConvert_keywords": "json,yaml,toml,properties,转换,convert,配置",
     "stacktrace": "Stacktrace 格式化",
-    "stacktrace_stacktrace_keywords": "堆栈,stack,trace,异常,exception,error,日志"
+    "stacktrace_stacktrace_keywords": "堆栈,stack,trace,异常,exception,error,日志",
+    "copilot": "Copilot",
+    "copilot_copilot_keywords": "AI,助手,chat,对话,代码,开发,分析,解释,review,修复",
+    "shell": "Shell 命令助手",
+    "shell_shell_keywords": "shell,bash,zsh,powershell,cmd,终端,命令,command"
 }

@@ -1,0 +1,23 @@
+{
+    "welcome_title": "Dtool Copilot",
+    "welcome_description": "Explain code, diagnose errors, optimize SQL, design regex, or turn development tasks into executable steps.",
+    "placeholder": "Describe a problem, or paste code, SQL, errors, and configuration…",
+    "send": "Send",
+    "stop": "Stop",
+    "clear": "Clear Chat",
+    "user": "You",
+    "assistant": "Copilot",
+    "thinking_process": "Thinking Process",
+    "send_hint": "⌘/Ctrl + Enter to send",
+    "stopped": "Generation stopped",
+    "empty_answer": "The model returned no answer",
+    "model_unconfigured": "No model configured",
+    "quick_explain_code": "Explain Code",
+    "quick_explain_code_prompt": "Explain what the following code does, its key logic, and potential problems:\n\n",
+    "quick_analyze_error": "Analyze Error",
+    "quick_analyze_error_prompt": "Analyze the following error, including the root cause, investigation steps, and fix:\n\n",
+    "quick_optimize_sql": "Optimize SQL",
+    "quick_optimize_sql_prompt": "Analyze the following SQL, identify performance risks, and provide an optimized query:\n\n",
+    "quick_generate_tests": "Generate Tests",
+    "quick_generate_tests_prompt": "Generate normal, boundary, and failure tests for the following code:\n\n"
+}

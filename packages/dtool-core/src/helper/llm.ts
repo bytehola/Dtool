@@ -12,12 +12,16 @@
 /** AI 服务提供方 */
 export type AiProvider = "ollama" | "openai_compatible"
 
+/** 思考强度，auto 表示沿用模型默认行为 */
+export type AiReasoningEffort = "auto" | "none" | "low" | "medium" | "high"
+
 /** AI 配置项 */
 export interface AiConfig {
     provider: AiProvider
     baseUrl: string
     apiKey: string
     model: string
+    reasoningEffort?: AiReasoningEffort
 }
 
 /** 聊天消息 */
@@ -29,6 +33,7 @@ export interface ChatMessage {
 /** 非流式调用结果 */
 export interface ChatResult {
     content: string
+    reasoning?: string
     usage?: {
         prompt_tokens: number
         completion_tokens: number
@@ -39,8 +44,19 @@ export interface ChatResult {
 /** 流式调用的回调 */
 export interface StreamCallbacks {
     onToken: (token: string) => void
-    onDone: (fullText: string) => void
+    onReasoningToken?: (token: string) => void
+    onDone: (result: StreamResult) => void
     onError: (error: Error) => void
+}
+
+export interface StreamResult {
+    content: string
+    reasoning: string
+}
+
+export interface StreamDelta {
+    content: string
+    reasoning: string
 }
 
 // ============================================================
@@ -55,6 +71,7 @@ export const defaultAiConfig: AiConfig = {
     baseUrl: DEFAULT_OLLAMA_URL,
     apiKey: "",
     model: DEFAULT_OLLAMA_MODEL,
+    reasoningEffort: "auto",
 }
 
 // ============================================================
@@ -157,25 +174,30 @@ function tryParseJSON(str: string): boolean {
 /**
  * 解析 SSE 流中的单行 data 事件
  *
- * OpenAI 兼容格式：data: {"choices":[{"delta":{"content":"..."}}]}
- * Ollama 格式：{"message":{"content":"..."}}（每行一个 JSON，非标准 SSE）
+ * OpenAI 兼容格式：data: {"choices":[{"delta":{"content":"...","reasoning_content":"..."}}]}
+ * Ollama 格式：{"message":{"content":"...","thinking":"..."}}（每行一个 JSON，非标准 SSE）
  */
-export function parseSSELine(line: string, provider: AiProvider): string | null {
+export function parseSSEChunk(line: string, provider: AiProvider): StreamDelta | null {
     if (!line || line.startsWith(":")) {
         // 空行或 SSE 注释行，跳过
         return null
     }
 
-    if (line === "data: [DONE]") {
+    if (line.trim() === "data: [DONE]") {
         return null
     }
 
     // OpenAI 兼容格式
-    if (line.startsWith("data: ")) {
-        const jsonStr = line.slice(6)
+    if (line.startsWith("data:")) {
+        const jsonStr = line.slice(5).trim()
         try {
             const data = JSON.parse(jsonStr)
-            return data?.choices?.[0]?.delta?.content ?? null
+            const delta = data?.choices?.[0]?.delta
+            const content = typeof delta?.content === "string" ? delta.content : ""
+            const reasoning = typeof delta?.reasoning_content === "string"
+                ? delta.reasoning_content
+                : typeof delta?.reasoning === "string" ? delta.reasoning : ""
+            return content || reasoning ? { content, reasoning } : null
         } catch {
             return null
         }
@@ -185,14 +207,21 @@ export function parseSSELine(line: string, provider: AiProvider): string | null 
     if (provider === "ollama") {
         try {
             const data = JSON.parse(line)
-            if (data.done) return null
-            return data?.message?.content ?? null
+            const content = typeof data?.message?.content === "string" ? data.message.content : ""
+            const reasoning = typeof data?.message?.thinking === "string"
+                ? data.message.thinking
+                : typeof data?.message?.reasoning === "string" ? data.message.reasoning : ""
+            return content || reasoning ? { content, reasoning } : null
         } catch {
             return null
         }
     }
 
     return null
+}
+
+export function parseSSELine(line: string, provider: AiProvider): string | null {
+    return parseSSEChunk(line, provider)?.content || null
 }
 
 // ============================================================
@@ -223,12 +252,16 @@ function buildUrl(config: AiConfig): string {
 /**
  * 构建请求 body
  */
-function buildRequestBody(messages: ChatMessage[], config: AiConfig, stream: boolean): string {
+export function buildRequestBody(messages: ChatMessage[], config: AiConfig, stream: boolean): string {
+    const reasoningEffort = config.reasoningEffort ?? "auto"
     if (config.provider === "ollama") {
         return JSON.stringify({
             model: config.model,
             messages,
             stream,
+            ...(reasoningEffort === "auto" ? {} : {
+                think: reasoningEffort === "none" ? false : reasoningEffort,
+            }),
         })
     }
 
@@ -237,7 +270,10 @@ function buildRequestBody(messages: ChatMessage[], config: AiConfig, stream: boo
         model: config.model,
         messages,
         stream,
-        temperature: 0.3,
+        ...(reasoningEffort === "auto" ? {} : {
+            reasoning_effort: reasoningEffort,
+        }),
+        ...(reasoningEffort === "auto" ? {temperature: 0.3} : {}),
     })
 }
 
@@ -277,6 +313,7 @@ export async function chat(messages: ChatMessage[], config: AiConfig): Promise<C
     if (config.provider === "ollama") {
         return {
             content: data?.message?.content ?? "",
+            reasoning: data?.message?.thinking ?? data?.message?.reasoning ?? undefined,
             usage: data?.eval_count ? {
                 prompt_tokens: data.prompt_eval_count ?? 0,
                 completion_tokens: data.eval_count ?? 0,
@@ -288,6 +325,9 @@ export async function chat(messages: ChatMessage[], config: AiConfig): Promise<C
     // OpenAI 兼容格式
     return {
         content: data?.choices?.[0]?.message?.content ?? "",
+        reasoning: data?.choices?.[0]?.message?.reasoning_content
+            ?? data?.choices?.[0]?.message?.reasoning
+            ?? undefined,
         usage: data?.usage,
     }
 }
@@ -325,6 +365,7 @@ export function streamChat(
 
         const decoder = new TextDecoder()
         let fullText = ""
+        let fullReasoning = ""
         let buffer = ""
 
         while (true) {
@@ -339,24 +380,36 @@ export function streamChat(
             buffer = lines.pop() ?? ""
 
             for (const line of lines) {
-                const token = parseSSELine(line.trim(), config.provider)
-                if (token !== null) {
-                    fullText += token
-                    callbacks.onToken(token)
+                const delta = parseSSEChunk(line.trim(), config.provider)
+                if (delta !== null) {
+                    if (delta.reasoning) {
+                        fullReasoning += delta.reasoning
+                        callbacks.onReasoningToken?.(delta.reasoning)
+                    }
+                    if (delta.content) {
+                        fullText += delta.content
+                        callbacks.onToken(delta.content)
+                    }
                 }
             }
         }
 
         // 处理 buffer 中残留的数据
         if (buffer.trim()) {
-            const token = parseSSELine(buffer.trim(), config.provider)
-            if (token !== null) {
-                fullText += token
-                callbacks.onToken(token)
+            const delta = parseSSEChunk(buffer.trim(), config.provider)
+            if (delta !== null) {
+                if (delta.reasoning) {
+                    fullReasoning += delta.reasoning
+                    callbacks.onReasoningToken?.(delta.reasoning)
+                }
+                if (delta.content) {
+                    fullText += delta.content
+                    callbacks.onToken(delta.content)
+                }
             }
         }
 
-        callbacks.onDone(fullText)
+        callbacks.onDone({ content: fullText, reasoning: fullReasoning })
     }
 
     run().catch((err) => {

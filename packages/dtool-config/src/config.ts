@@ -243,6 +243,14 @@ export const _tools = {
         feature: ["stacktrace"],
         parent_directory: "",
     },
+    copilot: {
+        feature: ["copilot"],
+        parent_directory: "",
+    },
+    shell: {
+        feature: ["shell"],
+        parent_directory: "",
+    },
 } as const;
 
 // 分类 配置（每个工具只出现在一个分类中）
@@ -252,12 +260,12 @@ export const _categoryTool: Record<CategoryType, ToolType[]> = {
     data: ["json", "msgpack", "configConvert", "serialize", "radix", "ascii", "arm", "mongoObjectId"],
     text: ["text", "pinyin", "variableConversion", "diffs", "regex", "zhNumber", "code"],
     network: ["ip", "urlParse", "websocket", "httpSnippet", "userAgent", "dockerCompose"],
-    dev: ["crontab", "sqlFillParameter", "stacktrace", "chmod", "dataValidation", "color", "unit", "time"],
+    dev: ["copilot", "shell", "crontab", "sqlFillParameter", "stacktrace", "chmod", "dataValidation", "color", "unit", "time"],
     generate: ["qrCode", "barcode", "randomString", "uuid", "binary", "ipcalc", "numberCalc"],
 };
 
 // 默认常用
-export const _common: ToolType[] = ["hash", "json", "base64", "url", "time", "qrCode", "pinyin", "ip", "code", "unicode", "text", "randomString", "diffs"];
+export const _common: ToolType[] = ["copilot", "hash", "json", "base64", "url", "time", "qrCode", "pinyin", "ip", "code", "unicode", "text", "randomString", "diffs"];
 
 
 // ================ 类型定义 ================ //

@@ -30,6 +30,10 @@ Dtool 是独立维护的多平台开发工具集合，核心代码来自 [nidhog
 - **SQL 具名参数填充** — 支持 `:name` 风格的具名参数
 - **uTools 动态关键词配置** — 支持全部搜索、全部含内容识别、仅主入口和自定义关键词四种模式
 - **JSON 单次扫描压缩** — 支持空对象、空数组、注释、字符串转义和文件末尾注释
+- **Copilot** — 多轮开发对话，支持流式输出、思考过程和停止生成
+- **Regex Test Lab 2.0** — AI 生成正则与正反测试用例，并在本地验证结果
+- **Shell 命令助手** — 根据环境和任务生成 Shell 命令、风险提示和执行前检查项，不自动执行
+- **AI 流式与思考** — 支持答案逐字输出、思考过程展示，以及 Auto/关闭/低/中/高思考强度
 
 ## 改进
 
@@ -73,8 +77,8 @@ Dtool 尚未建立独立的应用商店条目。请从 [Releases](https://github
 可从当前 Release 下载 `dtool_utools.zip`，也可以运行以下命令在本地生成：
 
 ```bash
-DTOOL_VERSION=2.13.0 pnpm run build
-DTOOL_VERSION=2.13.0 pnpm --filter dtool-adapter-utools run platform-release
+DTOOL_VERSION=2.14.0 pnpm run build
+DTOOL_VERSION=2.14.0 pnpm --filter dtool-adapter-utools run platform-release
 ```
 
 生成的文件位于 `_release/dtool_utools.zip`。解压后在 uTools 开发者工具中导入其中的 `plugin.json`，安装为本地插件。
@@ -90,8 +94,8 @@ DTOOL_VERSION=2.13.0 pnpm --filter dtool-adapter-utools run platform-release
 ZTools 与 uTools 使用相近的插件规范。本项目生成独立的 `dtool_ztools.zip`：
 
 ```bash
-DTOOL_VERSION=2.13.0 pnpm run build
-DTOOL_VERSION=2.13.0 pnpm --filter dtool-adapter-ztools run platform-release
+DTOOL_VERSION=2.14.0 pnpm run build
+DTOOL_VERSION=2.14.0 pnpm --filter dtool-adapter-ztools run platform-release
 ```
 
 解压后通过 ZTools 的开发者模式加载目录。ZTools 兼容目前仍属于实验性功能，需要在对应客户端完成实际导入验证。
@@ -178,6 +182,7 @@ pnpm run deploy:cloudflare
 | | 变量名转换 | camelCase, PascalCase, snake_case, kebab-case 等 | √ |
 | | 文本差异对比 | 行, 单词, CSS | √ |
 | | 正则表达式 | 匹配, 查找, 替换 | √ |
+| | Regex Test Lab 2.0 | AI 生成正则和正反测试用例，本地执行验证 | × |
 | | 中文数字 | 阿拉伯数字 ↔ 中文大小写数字 | √ |
 | | 代码格式化 | js, ts, html, css, less, scss, graphql, vue, xml, yaml, sql, 压缩 | √ |
 | **网络/Web** | IP地址查询 | 运营商, 城市 | × |
@@ -187,6 +192,8 @@ pnpm run deploy:cloudflare
 | | User-Agent解析 | 浏览器, 操作系统, 设备, 引擎 | √ |
 | | Docker Compose | docker run 转 docker-compose | √ |
 | **开发辅助** | Crontab | 规则校验, 执行时间预览 | √ |
+| | Copilot | 多轮开发对话, 流式输出, 思考过程 | × |
+| | Shell 命令助手 | 自然语言生成命令, 风险提示, 不自动执行 | × |
 | | SQL参数填充 | Mybatis 参数填充, 具名参数 | √ |
 | | Stacktrace格式化 | Java/Python/JS/Go/C#/Ruby/PHP/Rust, JSON 日志提取 | √ |
 | | Chmod计算器 | rwx 勾选矩阵 ↔ 八进制权限 | √ |

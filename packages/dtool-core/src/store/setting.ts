@@ -7,7 +7,7 @@ import {onMounted, watch, onUnmounted, nextTick} from 'vue';
 import {setCurrentLocale} from '@/i18n';
 import event from "@/event";
 import { defaultAiConfig} from "@/helper/llm";
-import type {AiProvider} from "@/helper/llm";
+import type {AiProvider, AiReasoningEffort} from "@/helper/llm";
 
 interface Setting {
     // 常用工具
@@ -42,6 +42,8 @@ interface Setting {
     ai_api_key: string,
     // AI 模型名称
     ai_model: string,
+    // AI 思考强度
+    ai_reasoning_effort: AiReasoningEffort,
 }
 
 const getSystemTheme = (): ThemeRawType => {
@@ -68,6 +70,7 @@ const defaultValue: Setting = {
     ai_base_url: defaultAiConfig.baseUrl,
     ai_api_key: defaultAiConfig.apiKey,
     ai_model: defaultAiConfig.model,
+    ai_reasoning_effort: defaultAiConfig.reasoningEffort ?? "auto",
 }
 
 const useSetting = defineStore('setting', () => {

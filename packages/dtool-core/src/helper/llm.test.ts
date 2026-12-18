@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { extractJSON, extractCode, parseSSELine } from "./llm";
+import { describe, expect, it, vi } from "vitest";
+import { buildRequestBody, extractJSON, extractCode, parseSSEChunk, parseSSELine, streamChat } from "./llm";
 
 describe("extractJSON", () => {
     it("直接合法 JSON 对象", () => {
@@ -146,3 +146,114 @@ describe("parseSSELine", () => {
         expect(parseSSELine(line, "openai_compatible")).toBe("line1\nline2");
     });
 });
+
+describe("parseSSEChunk", () => {
+    it("解析 OpenAI 兼容格式的思考内容", () => {
+        const line = 'data: {"choices":[{"delta":{"reasoning_content":"先分析","content":"答案"}}]}';
+        expect(parseSSEChunk(line, "openai_compatible")).toEqual({
+            content: "答案",
+            reasoning: "先分析",
+        });
+    });
+
+    it("解析 Ollama 的 thinking 字段", () => {
+        const line = '{"message":{"content":"结果","thinking":"推理"},"done":false}';
+        expect(parseSSEChunk(line, "ollama")).toEqual({
+            content: "结果",
+            reasoning: "推理",
+        });
+    });
+
+    it("解析只包含思考内容的增量", () => {
+        const line = 'data: {"choices":[{"delta":{"reasoning_content":"继续思考"}}]}';
+        expect(parseSSEChunk(line, "openai_compatible")).toEqual({
+            content: "",
+            reasoning: "继续思考",
+        });
+    });
+});
+
+describe("buildRequestBody", () => {
+    const messages = [{ role: "user" as const, content: "test" }];
+
+    it("openai 兼容接口传递思考强度", () => {
+        const body = JSON.parse(buildRequestBody(messages, {
+            provider: "openai_compatible",
+            baseUrl: "https://api.example.com",
+            apiKey: "key",
+            model: "reasoning-model",
+            reasoningEffort: "high",
+        }, true));
+        expect(body.reasoning_effort).toBe("high");
+        expect(body.stream).toBe(true);
+        expect(body).not.toHaveProperty("temperature");
+    });
+
+    it("ollama 传递 thinking 开关与强度", () => {
+        const enabledBody = JSON.parse(buildRequestBody(messages, {
+            provider: "ollama",
+            baseUrl: "http://localhost:11434",
+            apiKey: "",
+            model: "qwen3:8b",
+            reasoningEffort: "medium",
+        }, true));
+        const disabledBody = JSON.parse(buildRequestBody(messages, {
+            provider: "ollama",
+            baseUrl: "http://localhost:11434",
+            apiKey: "",
+            model: "qwen3:8b",
+            reasoningEffort: "none",
+        }, false));
+
+        expect(enabledBody.think).toBe("medium");
+        expect(disabledBody.think).toBe(false);
+    });
+
+    it("auto 模式沿用模型默认思考行为", () => {
+        const body = JSON.parse(buildRequestBody(messages, {
+            provider: "openai_compatible",
+            baseUrl: "https://api.example.com",
+            apiKey: "key",
+            model: "default-model",
+            reasoningEffort: "auto",
+        }, false));
+        expect(body).not.toHaveProperty("reasoning_effort");
+    });
+});
+
+describe("streamChat", () => {
+    it("同时流式返回答案和思考内容", async () => {
+        const encoder = new TextEncoder()
+        const responseStream = new ReadableStream({
+            start(controller) {
+                controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"reasoning_content":"分析中"}}]}\n'))
+                controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"答案"}}]}\n'))
+                controller.enqueue(encoder.encode("data: [DONE]\n"))
+                controller.close()
+            },
+        })
+        vi.stubGlobal("fetch", vi.fn(async () => new Response(responseStream, {status: 200})))
+
+        const answerTokens: string[] = []
+        const reasoningTokens: string[] = []
+        const result = await new Promise((resolve, reject) => {
+            streamChat([{role: "user", content: "test"}], {
+                provider: "openai_compatible",
+                baseUrl: "https://api.example.com",
+                apiKey: "key",
+                model: "reasoning-model",
+                reasoningEffort: "medium",
+            }, {
+                onToken: token => answerTokens.push(token),
+                onReasoningToken: token => reasoningTokens.push(token),
+                onDone: resolve,
+                onError: reject,
+            })
+        })
+
+        expect(answerTokens).toEqual(["答案"])
+        expect(reasoningTokens).toEqual(["分析中"])
+        expect(result).toEqual({content: "答案", reasoning: "分析中"})
+        vi.unstubAllGlobals()
+    })
+})

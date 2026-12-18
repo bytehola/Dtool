@@ -43,6 +43,10 @@ describe("product branding", () => {
         expect(readText("./block/Content.vue")).not.toMatch(/helper\/stat|report\(/);
     });
 
+    it("does not load site analytics", () => {
+        expect(readText("../../dtool-site/head.html")).not.toMatch(/googletagmanager|GOOGLE_ANALYTICS_ID/);
+    });
+
     it("uses Dtool in the Tauri window title", () => {
         const config = readText("../../dtool-adapter/tauri/src-tauri/tauri.conf.template.json5");
         expect(config).toMatch(/"title": "Dtool - /);

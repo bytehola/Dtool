@@ -7,7 +7,7 @@
 - GitHub 仓库、工作区包名和目录统一为 `Dtool` / `dtool-*`。
 - uTools 功能 code、动态功能前缀、环境变量、元数据、本地存储和发布资产全部改为 `dtool`。
 - 保留旧功能 code、旧存储命名空间和旧入口的迁移逻辑，升级时自动迁移并清理旧功能。
-- 移除上游 `baiy.org` 使用统计和无归属的 `dtool.dev` 代理地址，Web 代理改为同源 `/api/proxy`。
+- 移除上游 `baiy.org` 使用统计、站点 Google Analytics 和无归属的 `dtool.dev` 代理地址，Web 代理改为同源 `/api/proxy`。
 - 浏览器扩展清单移除上游站点和不存在的 `dtool.dev` 主机权限。
 - 下架会指向原 Ctool 条目的商店链接，统一引导用户从 Dtool Releases 安装。
 
@@ -18,7 +18,7 @@
 
 ### 验证
 
-- 32 个测试文件、389 个测试全部通过。
+- 32 个测试文件、390 个测试全部通过。
 - Lint、类型检查、生产构建和宿主包校验全部通过。
 - 宿主包校验扩展至 Chrome、Edge、Firefox、uTools、Web 和 ZTools，阻止版本、品牌或占位符异常进入 Release。
 

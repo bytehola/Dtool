@@ -9,6 +9,7 @@
 | [#385](https://github.com/baiy/Ctool/issues/385) | uTools 概率不直达功能 | 已覆盖 | 随机 `_t` 参数与全量路由测试 |
 | [#396](https://github.com/baiy/Ctool/issues/396) | uTools 冷启动未应用工具 | 已覆盖 | 全量动态功能路由测试 |
 | [#400](https://github.com/baiy/Ctool/issues/400) | uTools 同一功能无法二次跳转 | 已覆盖 | 连续两次进入同一功能并校验随机导航参数测试 |
+| [#414](https://github.com/baiy/Ctool/issues/414) | 进制转换显示 NaN | 已覆盖 | 常用进制转换、大写十六进制和非法输入测试 |
 | [#345](https://github.com/baiy/Ctool/issues/345) | URL 解码把 `+` 变为空格 | 已验证 | Base64、百分号编码和多字节 UTF-8 测试 |
 | [#348](https://github.com/baiy/Ctool/issues/348) | uTools 搜索关键字出现重复结果 | 已覆盖 | `json` 唯一结果、标签唯一性和关键词匹配源不重叠测试 |
 | [#351](https://github.com/baiy/Ctool/issues/351) | JSON 压缩后残留多余空格 | 已修复 | 单行、多行、空对象和空数组压缩测试 |

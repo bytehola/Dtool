@@ -1,4 +1,4 @@
-import {readFileSync} from "node:fs"
+import {readFileSync, writeFileSync} from "node:fs"
 import {spawnSync} from "node:child_process"
 import {fileURLToPath} from "node:url"
 import {join} from "node:path"
@@ -44,17 +44,30 @@ const run = (command, args) => {
 }
 
 run("pnpm", ["run", "build"])
+
+const workerConfigPath = join(root, "packages/dtool-core/dist/wrangler.json")
+writeFileSync(workerConfigPath, `${JSON.stringify({
+    name: workerName,
+    main: "_worker.js",
+    compatibility_date: compatibilityDate,
+    assets: {
+        directory: ".",
+        binding: "ASSETS",
+        run_worker_first: ["/api/proxy"],
+    },
+    observability: {
+        enabled: true,
+    },
+}, null, 4)}\n`)
+
 run("pnpm", [
     "--filter",
     "dtool-adapter-web",
     "exec",
     "wrangler",
     "deploy",
-    "../../dtool-core/dist",
-    "--name",
-    workerName,
-    "--compatibility-date",
-    compatibilityDate,
+    "--config",
+    "../../dtool-core/dist/wrangler.json",
     "--domains",
     domain,
     ...(dryRun ? ["--dry-run"] : []),

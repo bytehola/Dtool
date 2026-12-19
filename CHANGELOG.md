@@ -33,18 +33,21 @@
 - 修复全局 error 事件收到 `null` 时错误处理器再次抛错的问题。
 - 修复 RouterView 直接位于 Transition 内产生的 Vue Router 运行时警告。
 - 修复资源加载错误被误当作 JavaScript 异常处理的问题。
+- 修复 RSA PKCS#1 与 OAEP 加解密调用失效的问题，并补回 UTF-8 文本往返验证。
+- 修复 Cloudflare Web 部署缺少 `/api/proxy` 的问题，恢复 ARM 转换与 JDoodle 代码运行的代理访问。
 
 ### 在线部署
 
 - Web 版本正式部署到 <https://dctool.bytehola.com/>。
 - Cloudflare 部署脚本自动写入 `package.json` 中的稳定版本，并绑定 `dctool.bytehola.com` 自定义域名。
 - 部署前支持 `pnpm run deploy:cloudflare:check` 执行构建与 dry-run 校验。
+- Cloudflare Worker 提供受限同源代理，仅允许 `api.jdoodle.com` 与 `armconverter.com`。
 
 ### 验证
 
-- 37 个测试文件、414 个测试全部通过。
+- 41 个测试文件、432 个测试全部通过。
 - Lint 0 errors，类型检查和生产构建通过。
-- 90 个工具入口在 390、1024、1440 视口完成挂载和横向溢出检查。
+- 90 个工具功能完成真实浏览器交互验证；全部入口在 390、1024、1440 视口完成挂载和横向溢出检查。
 - 搜索、设置抽屉、Regex 弹窗、深色模式和双布局完成 34 项交互回归。
 - 375px、横屏和 150% 字号下无横向溢出。
 - Copilot、Regex、JSON、Shell 的 Lighthouse 无障碍评分均为 1.0。

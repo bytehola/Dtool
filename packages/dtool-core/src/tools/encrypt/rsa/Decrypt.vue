@@ -24,17 +24,18 @@
 import {useAction, initialize} from "@/store/action"
 import {createTextInput, createTextOutput} from "@/components/text"
 import Text from "@/helper/text"
-import jsrsasign from "jsrsasign";
+import {decryptRsa} from "./util";
+import type {RsaCipherAlgorithm} from "./util";
 import {watch} from "vue";
 
-const algNames = [
+const algNames: Array<{value: RsaCipherAlgorithm, label: string}> = [
     {value: 'RSA', label: 'PKCS1'},
     {value: 'RSAOAEP', label: 'PKCS1_OAEP'}
 ]
 
 const action = useAction(await initialize({
     input: createTextInput('base64'),
-    algName: "RSA",
+    algName: "RSA" as RsaCipherAlgorithm,
     key: "",
     output: createTextOutput('text'),
 }))
@@ -47,10 +48,10 @@ const output = $computed(() => {
         return action.current.input.text
     }
     try {
-        return Text.fromString(jsrsasign.KJUR.crypto.Cipher.decrypt(
-            action.current.input.text.toHexString(),
-            jsrsasign.KEYUTIL.getKey(action.current.key.trim()) as jsrsasign.RSAKey,
-            action.current.algName
+        return Text.fromString(decryptRsa(
+            action.current.input.text.toBase64(),
+            action.current.key.trim(),
+            action.current.algName,
         ))
     } catch (e) {
         return Text.fromError($error(e))

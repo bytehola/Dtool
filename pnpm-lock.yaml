@@ -360,6 +360,12 @@ importers:
       csv-stringify:
         specifier: ^6.2.3
         version: 6.5.1
+      dayjs:
+        specifier: 'catalog:'
+        version: 1.11.13
+      decode-uri-component:
+        specifier: ^0.4.0
+        version: 0.4.1
       dtool-adapter-base:
         specifier: workspace:*
         version: link:../dtool-adapter/base
@@ -381,12 +387,6 @@ importers:
       dtool-config:
         specifier: workspace:*
         version: link:../dtool-config
-      dayjs:
-        specifier: 'catalog:'
-        version: 1.11.13
-      decode-uri-component:
-        specifier: ^0.4.0
-        version: 0.4.1
       ext-list:
         specifier: ^4.0.0
         version: 4.0.0
@@ -450,6 +450,9 @@ importers:
       netmask:
         specifier: ^2.0.2
         version: 2.0.2
+      node-forge:
+        specifier: ^1.4.5
+        version: 1.4.5
       nzh:
         specifier: ^1.0.13
         version: 1.0.13
@@ -583,6 +586,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 22.5.4
+      '@types/node-forge':
+        specifier: ^1.3.14
+        version: 1.3.14
       '@types/pako':
         specifier: ^2.0.0
         version: 2.0.3
@@ -2861,6 +2867,9 @@ packages:
 
   '@types/node-fetch@2.6.3':
     resolution: {integrity: sha512-ETTL1mOEdq/sxUtgtOhKjyB2Irra4cjxksvcMUR5Zr4n+PxVhsCD9WS46oPbHL3et9Zde7CNRr+WUNlcHvsX+w==}
+
+  '@types/node-forge@1.3.14':
+    resolution: {integrity: sha512-mhVF2BnD4BO+jtOp7z1CdzaK4mbuK0LLQYAvdOLqHTavxFNq4zA1EmYkpnFjP8HOUzedfQkRnp0E2ulSAYSzAw==}
 
   '@types/node@14.18.33':
     resolution: {integrity: sha512-qelS/Ra6sacc4loe/3MSjXNL1dNQ/GjxNHVzuChwMfmk7HuycRLVQN2qNY3XahK+fZc5E2szqQSKUyAF0E+2bg==}
@@ -5440,6 +5449,10 @@ packages:
     peerDependenciesMeta:
       encoding:
         optional: true
+
+  node-forge@1.4.5:
+    resolution: {integrity: sha512-z5BfO63F15VDXH2JaidFCClCyILPNIKoy1IewBTLXecAmQGNsSGbepQR+jOpam3QXvs94vj1VP6j6i4QtOojmA==}
+    engines: {node: '>= 6.13.0'}
 
   node-releases@2.0.18:
     resolution: {integrity: sha512-d9VeXT4SJ7ZeOqGX6R5EM022wpL+eWPooLI+5UpWn2jCT1aosUQEhQP214x33Wkwx3JQMvIm+tIoVOdodFS40g==}
@@ -8923,6 +8936,10 @@ snapshots:
       '@types/node': 22.5.4
       form-data: 3.0.1
 
+  '@types/node-forge@1.3.14':
+    dependencies:
+      '@types/node': 22.5.4
+
   '@types/node@14.18.33': {}
 
   '@types/node@22.5.4':
@@ -11961,6 +11978,8 @@ snapshots:
   node-fetch@2.7.0:
     dependencies:
       whatwg-url: 5.0.0
+
+  node-forge@1.4.5: {}
 
   node-releases@2.0.18: {}
 

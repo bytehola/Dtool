@@ -1,6 +1,6 @@
 {
     "name": "dtool",
-    "version": "2.14.1",
+    "version": "2.15.0",
     "type": "module",
     "description": "Dtool - 程序开发常用工具 chrome / edge / firefox / utools / windows / linux / mac",
     "homepage": "https://github.com/bytehola/Dtool",

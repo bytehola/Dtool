@@ -10,14 +10,24 @@ describe("frontend structure contracts", () => {
         expect(readSource("./block/Search.vue")).toContain('<div ref="root" class="dtool-search"')
     })
 
-    it("keeps the tool navigation above content in both layout modes", () => {
-        expect(readSource("./block/layout/complex/Header.vue")).toContain("<TopNavigation/>")
-        expect(readSource("./block/layout/simple/Header.vue")).toContain("<ComplexHeader/>")
+    it("uses the v2.13 header and bottom navigation in both layout modes", () => {
+        expect(readSource("./block/layout/complex/Header.vue")).toContain('class="dtool-header-middle"')
+        expect(readSource("./block/layout/complex/Bottom.vue")).toContain('class="dtool-bottom"')
+        expect(readSource("./block/layout/simple/Header.vue")).toContain('class="dtool-header-middle"')
+        expect(readSource("./block/layout/simple/Bottom.vue")).toContain('class="dtool-bottom"')
+        expect(readSource("./block/layout/complex/Header.vue")).toContain('@wheel="scrollCategoryList"')
+        expect(readSource("./block/layout/simple/Bottom.vue")).toContain('@wheel="scrollToolList"')
     })
 
-    it("gives select menus an elevated surface", () => {
+    it("gives select menus an opaque dropdown surface", () => {
         const source = readSource("./components/ui/Select.vue")
-        expect(source).toContain("background: var(--dtool-surface-elevated);")
+        expect(source).toContain("background-color: var(--dropdown-background-color);")
         expect(source).toContain("z-index: 1000;")
+    })
+
+    it("keeps the Dtool header link local", () => {
+        const source = readSource("./block/Github.vue")
+        expect(source).not.toContain("api.github.com")
+        expect(source).not.toContain("axios")
     })
 })

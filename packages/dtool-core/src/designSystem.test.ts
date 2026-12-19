@@ -45,8 +45,8 @@ describe("design system tokens", () => {
     })
 
     it("defines desktop and touch control sizes", () => {
-        expect(styleText).toContain("--dtool-control-height: 2.25rem")
-        expect(styleText).toContain("--dtool-control-height-small: 1.75rem")
+        expect(styleText).toContain("--dtool-control-height: 2rem")
+        expect(styleText).toContain("--dtool-control-height-small: 1.5rem")
         expect(styleText).toContain("--dtool-touch-target: 2.75rem")
     })
 

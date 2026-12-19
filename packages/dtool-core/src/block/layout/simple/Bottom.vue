@@ -1,49 +1,139 @@
 <template>
-    <footer class="dtool-simple-statusbar">
-        <Notice/>
-        <span class="dtool-simple-version">Dtool v{{ version }}</span>
-    </footer>
+    <div class="dtool-bottom">
+        <span style="font-size: 13px;font-weight: bold;cursor: pointer;" @click="openTools = !openTools">{{ $t(`main_category_common`) }}:</span>
+        <div ref="toolContainer" class="dtool-bottom-tools" @wheel="scrollToolList">
+            <div
+                v-for="tool in tools"
+                class="dtool-bottom-tools-item"
+                :class="storeOperate.items.tool === tool.name ? `dtool-bottom-tools-item-current` : ``"
+                @click="redirectTool(tool.name)"
+            >
+                <span>{{ $t(`tool_${tool.name}`) }}</span>
+                <AiBadge v-if="toolSupportsAi(tool.name)" variant="inline" />
+            </div>
+        </div>
+    </div>
+    <ExtendPage v-model="openTools">
+        <Tools/>
+    </ExtendPage>
 </template>
 
 <script setup lang="ts">
-import Notice from "../../Notice.vue"
-import {version} from "@/helper/util"
+import useSetting from "@/store/setting";
+import Tools from "../../Tools.vue";
+import {getTool} from "@/config";
+import useOperate from "@/store/operate";
+import AiBadge from "@/components/AiBadge.vue";
+import {toolSupportsAi} from "@/helper/ai";
+
+const storeSetting = useSetting()
+const storeOperate = useOperate()
+let toolContainer = $ref<HTMLElement | null>(null)
+const openTools = $ref(false);
+
+const tools = $computed(() => {
+    return storeOperate.getSmartCommon(storeSetting.items.common).map(name => {
+        return getTool(name)
+    })
+})
+
+const redirectTool = (tool: string) => storeOperate.redirectTool(tool)
+
+const scrollToolList = (event: WheelEvent) => {
+    if (!toolContainer) {
+        return
+    }
+    const maxScroll = toolContainer.scrollWidth - toolContainer.clientWidth
+    if (maxScroll <= 0) {
+        return
+    }
+    event.preventDefault()
+    toolContainer.scrollLeft = Math.max(0, Math.min(maxScroll, toolContainer.scrollLeft + event.deltaY))
+}
 </script>
 
 <style scoped>
-.dtool-simple-statusbar {
+.dtool-bottom {
+    height: 33px;
+    box-sizing: border-box;
+    padding: 0 10px 0 5px;
     display: grid;
-    min-height: 2.25rem;
-    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 5px;
+    grid-template-columns: auto minmax(0px, 1fr);
     align-items: center;
-    gap: var(--dtool-space-2);
-    padding: 0 var(--dtool-space-3);
-    border-top: 1px solid var(--dtool-border-subtle);
-    background: var(--dtool-surface-elevated);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border-top: 1px var(--dtool-border-color) solid;
+    background-color: var(--dtool-block-title-bg-color);
+    overflow: hidden;
 }
 
-.dtool-simple-statusbar :deep(.dtool-notice),
-.dtool-simple-statusbar :deep(.dtool-notice-list-item) {
-    height: 2.25rem;
+.dtool-bottom-tools {
+    height: 33px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
 }
 
-.dtool-simple-statusbar :deep(.dtool-notice-list-item) {
-    color: var(--dtool-text-tertiary);
-    font-size: var(--dtool-font-caption);
+.dtool-bottom-tools::-webkit-scrollbar {
+    display: none;
 }
 
-.dtool-simple-version {
-    color: var(--dtool-text-tertiary);
-    font-size: var(--dtool-font-caption);
-    font-variant-numeric: tabular-nums;
+.dtool-bottom-tools-item {
+    line-height: 33px;
+    height: 33px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 5px;
+    cursor: pointer;
+    border-left: 1px var(--dtool-border-color) solid;
+    user-select: none;
 }
 
+.dtool-bottom-tools-item:first-child {
+    border-left: none;
+}
+.dtool-bottom-tools-item-current{
+    color: var(--dtool-primary);
+}
+.dtool-bottom-tools-item:hover {
+    color: var(--dtool-primary);
+}
+
+/* ===== 小屏适配 ===== */
 @media (max-width: 768px) {
-    .dtool-simple-statusbar {
-        min-height: var(--dtool-touch-target);
-        padding: 0 var(--dtool-space-2);
+    .dtool-bottom {
+        height: 40px;
+        padding: 0 6px;
+    }
+    .dtool-bottom-tools {
+        height: 40px;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .dtool-bottom-tools::-webkit-scrollbar {
+        display: none;
+    }
+    .dtool-bottom-tools-item {
+        line-height: 40px;
+        height: 40px;
+    }
+}
+@media (max-width: 480px) {
+    .dtool-bottom {
+        height: 38px;
+        padding: 0 4px;
+    }
+    .dtool-bottom-tools {
+        height: 38px;
+    }
+    .dtool-bottom-tools-item {
+        line-height: 38px;
+        height: 38px;
+        font-size: 12px;
+        padding: 0 4px;
     }
 }
 </style>

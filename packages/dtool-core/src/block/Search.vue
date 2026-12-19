@@ -19,24 +19,25 @@
             @keydown.esc.prevent="close"
         >
             <template #suffix>
-                <Icon name="search" :size="14"/>
+                <Icon name="search" :size="12"/>
             </template>
         </Input>
         <ul
             id="dtool-search-results"
             class="dtool-search-block"
+            :style="menuStyle"
             v-if="isInput"
             role="listbox"
         >
             <li
-                v-for="(item,index) in items"
+                v-for="(item, index) in items"
                 :id="`dtool-search-option-${index}`"
+                :key="`${item.tool}-${item.feature}`"
                 role="option"
                 :aria-selected="index === selectIndex"
                 :class="index === selectIndex ? `dtool-search-active` : ''"
                 @mousedown.prevent
                 @click="select(index)"
-                :key="`${item.tool}-${item.feature}`"
                 @mouseover="selectIndex = index"
             >
                 <span class="dtool-search-item-label">{{ item.label }}</span>
@@ -45,67 +46,74 @@
         </ul>
     </div>
 </template>
-<script setup lang="ts">
-import {toolKeywords} from "@/buildDataTemp";
-import {getTool, FeatureInterface} from "@/config";
-import useOperate from "@/store/operate";
-import useSetting from "@/store/setting";
-import {computed, onMounted, onUnmounted, ref, watch} from "vue";
-import AiBadge from "@/components/AiBadge.vue";
-import {featureSupportsAi} from "@/helper/ai";
-import {sizeConvert} from "@/components/util";
 
-const props = defineProps({
-    width: {
-        type: [String, Number],
-        default: "20rem",
-    },
-})
+<script setup lang="ts">
+import {computed, onMounted, onUnmounted, ref, watch} from "vue"
+import {toolKeywords} from "@/buildDataTemp"
+import {getTool, FeatureInterface} from "@/config"
+import useOperate from "@/store/operate"
+import useSetting from "@/store/setting"
+import AiBadge from "@/components/AiBadge.vue"
+import {featureSupportsAi} from "@/helper/ai"
 
 const setting = useSetting()
 const operate = useOperate()
 const root = ref<HTMLElement | null>(null)
 const input = ref("")
-const inputElement = ref<HTMLInputElement | null>(null)
 const isInput = ref(false)
 const selectIndex = ref(0)
+const inputElement = ref<HTMLInputElement | null>(null)
+const searchWidth = ref(window.innerWidth <= 480 ? 90 : window.innerWidth <= 768 ? 120 : 150)
 
-const searchStyle = computed(() => ({width: sizeConvert(props.width)}))
+const searchStyle = computed(() => ({width: `${searchWidth.value}px`}))
+const menuPosition = ref({top: "0px", left: "0px"})
+const menuStyle = computed(() => ({
+    top: menuPosition.value.top,
+    left: menuPosition.value.left,
+}))
 
 const items = computed(() => {
     let lists: FeatureInterface[]
     if (input.value === "") {
         lists = [
-            ...(new Set(
-                    [
-                        ...operate.getRecently(),
-                        ...operate.getSmartCommon(setting.items.common).map(name => {
-                            return getTool(name).firstFeature()
-                        })
-                    ]
-                )
-            )
+            ...(new Set([
+                ...operate.getRecently(),
+                ...operate.getSmartCommon(setting.items.common).map(name => getTool(name).firstFeature()),
+            ])),
         ]
     } else {
-        lists = toolKeywords.filter((item) => item.search.join(",").includes(input.value.toLowerCase())).map(item => {
-            return getTool(item.name).getFeature(item.feature)
-        })
+        lists = toolKeywords
+            .filter(item => item.search.join(",").includes(input.value.toLowerCase()))
+            .map(item => getTool(item.name).getFeature(item.feature))
     }
     if (lists.length === 0) {
-        return [{label: $t(`main_ui_null`), tool: "", feature: "", isAi: false}]
+        return [{label: $t("main_ui_null"), tool: "", feature: "", isAi: false}]
     }
     return lists.slice(0, 15).map(feature => {
         const tool = feature.tool
         return {
-            label: `${$t(`tool_${tool.name}`)}${tool.isSimple() ? `` : ` - ${$t(`tool_${tool.name}_${feature.name}`)}`}`,
+            label: `${$t(`tool_${tool.name}`)}${tool.isSimple() ? "" : ` - ${$t(`tool_${tool.name}_${feature.name}`)}`}`,
             tool: tool.name,
             feature: feature.name,
-            isAi: featureSupportsAi(tool.name, feature.name)
+            isAi: featureSupportsAi(tool.name, feature.name),
         }
     })
 })
 
+const updateMenuPosition = () => {
+    const rect = root.value?.getBoundingClientRect()
+    if (!rect) {
+        return
+    }
+    const menuWidth = window.innerWidth <= 480 ? 160 : window.innerWidth <= 768 ? 180 : 220
+    menuPosition.value = {
+        top: `${Math.round(rect.bottom + 4)}px`,
+        left: `${Math.max(8, Math.round(rect.right - menuWidth))}px`,
+    }
+}
+
 const open = () => {
+    updateMenuPosition()
     isInput.value = true
     selectIndex.value = 0
 }
@@ -127,7 +135,7 @@ const select = (index: number) => {
     const {tool, feature} = items.value[index]
     const keyword = input.value
     if (tool !== "") {
-        operate.redirectTool(tool, feature, '', '', keyword)
+        operate.redirectTool(tool, feature, "", "", keyword)
     }
     inputElement.value?.blur()
     close()
@@ -147,6 +155,12 @@ const keyupDown = () => {
     selectIndex.value = selectIndex.value === items.value.length - 1 ? 0 : selectIndex.value + 1
 }
 
+const updateSearchWidth = () => {
+    searchWidth.value = window.innerWidth <= 480 ? 90 : window.innerWidth <= 768 ? 120 : 150
+    if (isInput.value) {
+        updateMenuPosition()
+    }
+}
 const handleDocumentPointerDown = (event: PointerEvent) => {
     if (!root.value?.contains(event.target as Node)) {
         close()
@@ -157,55 +171,58 @@ watch(input, () => {
     selectIndex.value = 0
 }, {immediate: true})
 
-onMounted(() => document.addEventListener("pointerdown", handleDocumentPointerDown))
-onUnmounted(() => document.removeEventListener("pointerdown", handleDocumentPointerDown))
+onMounted(() => {
+    window.addEventListener("resize", updateSearchWidth)
+    document.addEventListener("pointerdown", handleDocumentPointerDown)
+})
+onUnmounted(() => {
+    window.removeEventListener("resize", updateSearchWidth)
+    document.removeEventListener("pointerdown", handleDocumentPointerDown)
+})
 </script>
-<style scoped>
+
+<style>
 .dtool-search {
     position: relative;
     display: inline-flex;
     min-width: 0;
-    max-width: 100%;
 }
 
-.dtool-search :deep(.dtool-input) {
+.dtool-search .dtool-input {
     width: 100%;
 }
 
 .dtool-search-block {
-    position: absolute;
-    z-index: 200;
-    top: calc(100% + 6px);
-    right: 0;
-    left: 0;
-    min-width: min(22rem, calc(100vw - 2rem));
-    max-height: min(22rem, 60vh);
+    position: fixed;
+    z-index: 1000;
+    width: 220px;
+    max-height: 18rem;
     margin: 0;
-    padding: 6px;
+    padding: 5px 0 0;
     overflow-y: auto;
-    border: 1px solid var(--dtool-border-subtle);
-    border-radius: var(--dtool-radius-card);
-    background: var(--dtool-surface-elevated);
-    box-shadow: var(--dtool-shadow-float);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: var(--border-width) solid var(--dropdown-border-color);
+    border-radius: var(--border-radius);
+    background-color: var(--dropdown-background-color);
+    box-shadow: var(--card-box-shadow);
+    color: var(--dropdown-color);
     list-style: none;
+    white-space: nowrap;
 }
 
 .dtool-search-block li {
     display: flex;
-    min-height: 2.25rem;
+    width: 100%;
+    min-height: 1.9rem;
     align-items: center;
     justify-content: space-between;
-    gap: var(--dtool-space-2);
-    margin: 0;
-    padding: 6px 10px;
-    border-radius: var(--dtool-radius-sm);
-    color: var(--dtool-text-primary);
-    font-size: var(--dtool-font-body);
-    line-height: 1.35;
-    white-space: normal;
+    gap: 8px;
+    margin-bottom: 0;
+    padding: 0 10px;
+    background-color: var(--dropdown-background-color);
+    color: var(--dropdown-color);
     cursor: pointer;
+    line-height: 1.9rem;
+    list-style: none;
 }
 
 .dtool-search-item-label {
@@ -215,12 +232,26 @@ onUnmounted(() => document.removeEventListener("pointerdown", handleDocumentPoin
 }
 
 .dtool-search-block li.dtool-search-active {
-    background: var(--dtool-surface-hover);
+    background-color: var(--dropdown-hover-background-color);
 }
 
 @media (max-width: 768px) {
     .dtool-search-block {
-        min-width: min(20rem, calc(100vw - 1rem));
+        width: 180px;
+        font-size: 0.8rem;
+    }
+
+    .dtool-search-block li {
+        min-height: 2.2rem;
+        padding-left: 8px;
+        line-height: 2.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .dtool-search-block {
+        width: 160px;
+        font-size: 0.75rem;
     }
 }
 </style>

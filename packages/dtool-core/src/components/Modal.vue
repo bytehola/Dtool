@@ -184,64 +184,52 @@ dialog.dtool-modal {
 
 dialog.dtool-modal::backdrop {
     background: var(--dtool-mask-color);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
 }
 
 .dtool-modal article {
-    display: flex;
+    width: 400px;
     max-width: 100%;
     max-height: calc(100dvh - 2rem);
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--dtool-border-subtle);
-    border-radius: var(--dtool-radius-panel);
-    background: var(--dtool-surface);
-    box-shadow: var(--dtool-shadow-float);
+    overflow: auto;
+    background: var(--dtool-block-content-bg-color);
+    border: 1px solid var(--dtool-border-color);
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-box-shadow);
 }
 
 .dtool-modal header {
-    display: flex;
+    display: inline-flex;
     width: 100%;
-    min-height: 3.5rem;
     align-items: center;
     justify-content: space-between;
-    gap: var(--dtool-space-3);
-    padding: var(--dtool-space-2) var(--dtool-space-3) var(--dtool-space-2) var(--dtool-space-4);
-    border-bottom: 1px solid var(--dtool-border-subtle);
-    background: var(--dtool-surface-secondary);
+    padding: .6rem 1rem;
+    border-bottom: 1px solid var(--dtool-border-color);
+    background: var(--dtool-block-title-bg-color);
 }
 
 .dtool-modal header h2 {
     margin: 0;
-    color: var(--dtool-text-primary);
-    font-size: var(--dtool-font-title);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: 1rem;
 }
 
 .dtool-modal main {
-    min-height: 0;
     margin: var(--dtool-modal-margin);
-    overflow: auto;
 }
 
 .dtool-modal footer {
-    padding: var(--dtool-space-3) var(--dtool-space-4);
-    border-top: 1px solid var(--dtool-border-subtle);
-    background: var(--dtool-surface);
+    padding: .6rem 1rem;
+    border-top: 1px solid var(--dtool-border-color);
 }
 
 .dtool-modal-enter-active,
 .dtool-modal-leave-active {
-    transition: opacity var(--dtool-duration-base) var(--dtool-ease-standard),
-        transform var(--dtool-duration-base) var(--dtool-ease-standard);
+    transition: all .3s ease-in-out;
 }
 
 .dtool-modal-enter-from,
 .dtool-modal-leave-to {
     opacity: 0;
-    transform: translateY(8px) scale(0.985);
+    transform: translateY(-100%);
 }
 
 @media (max-width: 640px) {
@@ -251,7 +239,7 @@ dialog.dtool-modal::backdrop {
     }
 
     .dtool-modal article {
-        width: 100% !important;
+        width: 100%;
         max-height: calc(100dvh - 1rem);
     }
 }

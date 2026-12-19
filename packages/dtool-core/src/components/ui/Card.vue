@@ -23,7 +23,7 @@ const props = defineProps({
     },
     padding: {
         type: String,
-        default: "var(--dtool-space-3)"
+        default: "5px"
     },
     height: {
         type: [Number, String],
@@ -54,32 +54,26 @@ const style = $computed(() => {
 <style>
 .dtool-card {
     width: 100%;
-    background: var(--dtool-surface);
-    border: 1px solid var(--dtool-border-subtle);
-    border-radius: var(--dtool-radius-card);
+    background-color: var(--dtool-block-content-bg-color);
+    border: 1px solid var(--dtool-border-color);
+    border-radius: var(--border-radius);
     display: grid;
     grid-template-rows: auto minmax(0px, 1fr);
     height: auto;
-    box-shadow: var(--dtool-shadow-card);
-    overflow: hidden;
 }
 
 .dtool-card-header {
-    padding: 0 var(--dtool-space-3) 0 var(--dtool-space-4);
-    background: var(--dtool-surface-secondary);
-    border-bottom: 1px solid var(--dtool-border-subtle);
+    padding: 0 5px 0 10px;
+    background-color: var(--dtool-block-title-bg-color);
+    border-bottom: 1px solid var(--dtool-border-color);
     display: flex;
-    height: 2.75rem;
+    height: 2.2rem;
     justify-content: space-between;
     align-items: center;
 }
 
 .dtool-card-title, .dtool-card-extra {
-    font-size: var(--dtool-font-body);
-}
-
-.dtool-card-title {
-    font-weight: 600;
+    font-size: .875rem;
 }
 
 .dtool-card-body {

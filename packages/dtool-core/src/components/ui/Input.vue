@@ -193,13 +193,6 @@ const updatePadding = () => {
     padding-left: calc(var(--dtool-input-left-padding) + var(--form-element-spacing-horizontal)) !important;
     padding-right: calc(var(--dtool-input-right-padding) + var(--form-element-spacing-horizontal)) !important;
     height: calc(var(--height)) !important;
-    border-radius: var(--dtool-radius-control) !important;
-    transition: border-color var(--dtool-duration-fast) var(--dtool-ease-standard),
-        background-color var(--dtool-duration-fast) var(--dtool-ease-standard);
-}
-
-.dtool-input > input:hover {
-    border-color: var(--dtool-border-strong);
 }
 
 .dtool-input-append,

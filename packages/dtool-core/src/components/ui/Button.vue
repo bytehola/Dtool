@@ -62,7 +62,7 @@ const click = () => emit('click')
 <style>
 .dtool-button {
     display: inline-flex;
-    --height: var(--dtool-control-height);
+    --height: var(--dtool-form-item-height);
     width: auto;
     height: var(--height);
 }
@@ -73,83 +73,63 @@ const click = () => emit('click')
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    gap: var(--dtool-space-2);
-    padding: 0 var(--dtool-space-3);
-    border: 1px solid var(--dtool-border-subtle);
-    border-radius: var(--dtool-radius-control);
+    padding: 0 calc(var(--dtool-form-font-size) * 0.7);
     font-size: var(--dtool-form-font-size);
-    font-weight: 500;
-    line-height: 1;
-    transition: background-color var(--dtool-duration-fast) var(--dtool-ease-standard),
-        border-color var(--dtool-duration-fast) var(--dtool-ease-standard),
-        color var(--dtool-duration-fast) var(--dtool-ease-standard),
-        opacity var(--dtool-duration-fast) var(--dtool-ease-standard);
+}
+.dtool-button button::before {
+    --spacing:1rem;
 }
 
-.dtool-button[data-type="general"] button,
-.dtool-button[data-type="dotted"] button {
-    background: var(--dtool-surface);
-    color: var(--dtool-text-primary);
+.dtool-button[data-type="general"] button {
+    --background-color: var(--dtool-form-element-background-color);
+    --border-color: var(--dtool-border-color);
+    --color: var(--color);
 }
 
-.dtool-button[data-type="general"] button:hover,
-.dtool-button[data-type="dotted"] button:hover {
-    border-color: var(--dtool-border-strong);
-    background: var(--dtool-surface-hover);
+.dtool-button[data-type="general"] button:is([aria-current],:hover,:active,:focus) {
+    --border-color: var(--dtool-primary);
+    --color: var(--dtool-primary);
 }
 
 .dtool-button[data-type="dotted"] button {
-    border-style: solid;
+    --background-color: var(--dtool-form-element-background-color);
+    --border-color: var(--dtool-border-color);
+    --color: var(--color);
+    border-style: dashed;
 }
-
-.dtool-button[data-type="primary"] button {
-    border-color: var(--dtool-accent);
-    background: var(--dtool-accent);
-    color: var(--dtool-on-accent);
-}
-
-.dtool-button[data-type="primary"] button:hover {
-    border-color: var(--dtool-accent-hover);
-    background: var(--dtool-accent-hover);
+.dtool-button[data-type="dotted"] button:is([aria-current],:hover,:active,:focus) {
+    --border-color: var(--dtool-primary);
+    --color: var(--dtool-primary);
 }
 
 .dtool-button[data-type="danger"] button {
-    border-color: var(--dtool-danger);
-    background: var(--dtool-danger);
-    color: var(--dtool-on-accent);
+    --background-color: #ed4014;
+    --border-color: #ed4014;
+    --color: #fff;
 }
 
-.dtool-button[data-type="danger"] button:hover {
-    filter: brightness(1.08);
-}
-
-.dtool-button button:active {
-    background: var(--dtool-surface-active);
-}
-
-.dtool-button[data-type="primary"] button:active,
-.dtool-button[data-type="danger"] button:active {
-    filter: brightness(0.96);
+.dtool-button[data-type="danger"] button:is([aria-current],:hover,:active,:focus) {
+    --background-color: #f89898;
+    --border-color: #f89898;
+    --color: #fff;
 }
 
 .dtool-button button:disabled {
     cursor: default;
-    opacity: 0.52;
+    opacity: .52;
 }
 
 .dtool-button-spinner {
-    width: 0.85rem;
-    height: 0.85rem;
-    flex: none;
+    width: .8rem;
+    height: .8rem;
+    margin-right: .35rem;
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
-    animation: dtool-button-spin 0.8s linear infinite;
+    animation: dtool-button-spin .8s linear infinite;
 }
 
 @keyframes dtool-button-spin {
-    to {
-        transform: rotate(360deg);
-    }
+    to { transform: rotate(360deg); }
 }
 </style>

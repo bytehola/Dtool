@@ -1,224 +1,348 @@
 <template>
-    <div class="dtool-header-shell">
-        <header class="dtool-topbar">
-            <div class="dtool-brand">
-                <img :src="brandLogo" alt="" class="dtool-brand-logo"/>
-                <span class="dtool-brand-copy">
-                    <strong>Dtool</strong>
-                    <small>{{ categoryLabel }} / {{ toolLabel }}</small>
-                </span>
-                <AiBadge v-if="toolSupportsAi(storeOperate.items.tool)" variant="inline"/>
+    <div class="dtool-header">
+        <div class="dtool-header-top">
+            <Github />
+            <div ref="categoryContainer" class="dtool-header-top-left" @wheel="scrollCategoryList">
+                <div
+                    v-for="name in allCategories"
+                    class="dtool-header-category"
+                    :class="selectedCategory === name ? `dtool-header-category-current` : ``"
+                    :key="name"
+                    @click="selectCategory(name)"
+                >
+                    {{ $t(`main_category_${name}`) }}
+                </div>
             </div>
-
-            <div class="dtool-topbar-search" role="search">
-                <Search width="100%"/>
+            <div class="dtool-header-top-right">
+                <Align>
+                    <Search/>
+                    <Icon :size="18" interactive hover @click="openTools = !openTools" name="common" :tooltip="$t(`main_tools_lists`)"/>
+                </Align>
             </div>
-
-            <Align class="dtool-topbar-actions" :gap="'small'">
-                <Icon interactive hover name="common" :size="18" :tooltip="$t('main_tools_lists')" @click="openTools = !openTools"/>
-                <Icon interactive hover name="clear" :size="18" :tooltip="$t('main_content_clear')" @click="event.dispatch('content_clear')"/>
-                <span class="dtool-history-anchor" :class="!storeSetting.items.history_icon_badge_hidden && historyExist ? 'dtool-history-exists' : ''">
-                    <Icon interactive hover name="history" :size="18" @click="openHistory = !openHistory" :tooltip="`${$t(`tool_${storeOperate.items.tool}`)} - ${$t('main_history')}`"/>
+        </div>
+        <div ref="toolContainer" class="dtool-header-middle" @wheel="scrollToolList">
+            <div
+                v-for="name in categoryTools"
+                class="dtool-header-tool"
+                :class="storeOperate.items.tool === name ? `dtool-header-tool-current` : ``"
+                :key="name"
+                @click="selectTool(name)"
+            >
+                <Icon v-if="storeOperate.items.tool === name" :size="14" color="var(--primary)" name="checked"/>
+                <Icon v-else :size="14" color="var(--dtool-border-color)" name="unchecked"/>
+                <span class="dtool-header-tool-label">
+                    <span>{{ $t(`tool_${name}`) }}</span>
+                    <AiBadge v-if="toolSupportsAi(name)" variant="inline" />
                 </span>
-                <Icon interactive hover name="setting" :size="18" @click="event.dispatch('open_setting')" :tooltip="$t('main_ui_setting')"/>
-                <Icon class="dtool-action-secondary" interactive hover name="github" :size="18" tooltip="GitHub" @click="openProject"/>
-                <Icon
-                    v-if="platform.isChromium() || platform.isFirefox() || platform.isWeb()"
-                    class="dtool-action-secondary"
-                    interactive
-                    hover
-                    name="full"
-                    :size="18"
-                    :tooltip="$t('main_ui_open_full')"
-                    @click="openUrl()"
-                />
-                <Icon
-                    v-if="platform.isDesktop()"
-                    class="dtool-action-secondary"
-                    interactive
-                    hover
-                    name="devtools"
-                    :size="18"
-                    :tooltip="$t('main_ui_open_devtools')"
-                    @click="platform.runtime.call('toggleDevTools')"
-                />
-            </Align>
-        </header>
-
-        <TopNavigation/>
-
-        <ExtendPage v-model="openHistory">
-            <History/>
-        </ExtendPage>
-        <ExtendPage v-model="openTools">
-            <Tools/>
-        </ExtendPage>
+            </div>
+        </div>
+        <div class="dtool-header-bottom" v-if="features.length > 1">
+            <div
+                v-for="feature in features"
+                class="dtool-header-feature"
+                :class="storeOperate.items.feature === feature.name ? `dtool-header-feature-current` : ``"
+                :key="`${storeOperate.items.tool}-${feature.name}`"
+                @click="selectFeature(feature)"
+            >
+                <span>{{ $t(`tool_${storeOperate.items.tool}_${feature.name}`) }}</span>
+                <AiBadge v-if="featureSupportsAi(storeOperate.items.tool, feature.name)" variant="inline" />
+            </div>
+        </div>
     </div>
+    <ExtendPage v-model="openTools">
+        <Tools/>
+    </ExtendPage>
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref} from "vue"
-import useOperate from "@/store/operate"
-import useSetting from "@/store/setting"
-import {toolExists} from "@/config"
-import Search from "../../Search.vue"
-import Tools from "../../Tools.vue"
-import History from "../../History.vue"
-import platform from "@/helper/platform"
-import {openUrl} from "@/helper/helper"
-import getHistoryInstance from "@/helper/history"
-import event from "@/event"
-import AiBadge from "@/components/AiBadge.vue"
-import {toolSupportsAi} from "@/helper/ai"
-import TopNavigation from "@/block/layout/TopNavigation.vue"
+import useOperate from "@/store/operate";
+import useSetting from "@/store/setting";
+import {getTool, toolExists, FeatureInterface, categories, getCategory, categoryExists} from "@/config";
+import Search from "../../Search.vue";
+import Tools from "../../Tools.vue";
+import {nextTick, watch} from "vue";
+import Github from "../../Github.vue";
+import AiBadge from "@/components/AiBadge.vue";
+import {featureSupportsAi, toolSupportsAi} from "@/helper/ai";
 
 const storeOperate = useOperate()
 const storeSetting = useSetting()
-const openTools = ref(false)
-const openHistory = ref(false)
-const historyExist = ref(false)
-const brandLogo = new URL("icon/bracket-gate.svg", document.baseURI).href
+let categoryContainer = $ref<HTMLElement | null>(null)
+let toolContainer = $ref<HTMLElement | null>(null)
 
-const categoryLabel = computed(() => $t(`main_category_${storeOperate.items.category || "common"}`))
-const toolLabel = computed(() => toolExists(storeOperate.items.tool) ? $t(`tool_${storeOperate.items.tool}`) : storeOperate.items.tool)
+const openTools = $ref(false);
+let selectedCategory = $ref(storeOperate.items.category || "common")
 
-const openProject = () => openUrl("https://github.com/bytehola/Dtool")
-const updateHistoryExist = () => {
-    historyExist.value = getHistoryInstance(storeOperate.items.tool, storeOperate.items.feature).length() > 0
+const allCategories = ['common', ...categories.map(({name}) => name)]
+const categoryTools = $computed(() => {
+    if (categoryExists(selectedCategory)) {
+        return getCategory(selectedCategory).tools.map(({name}) => name)
+    }
+    // 智能常用：置顶工具优先，按使用频率自动补充
+    return storeOperate.getSmartCommon(storeSetting.items.common)
+})
+
+const scrollHorizontal = (event: WheelEvent, container: HTMLElement | null) => {
+    if (!container) {
+        return
+    }
+    const maxScroll = container.scrollWidth - container.clientWidth
+    if (maxScroll <= 0) {
+        return
+    }
+    event.preventDefault()
+    container.scrollLeft = Math.max(0, Math.min(maxScroll, container.scrollLeft + event.deltaY))
 }
 
-onMounted(() => {
-    updateHistoryExist()
-    event.addListener(["tool_change", "history_change"], updateHistoryExist)
+const scrollCategoryList = (event: WheelEvent) => scrollHorizontal(event, categoryContainer)
+const scrollToolList = (event: WheelEvent) => {
+    if (toolContainer && toolContainer.scrollHeight > toolContainer.clientHeight) {
+        return
+    }
+    scrollHorizontal(event, toolContainer)
+}
+
+const selectCategory = (name: string) => {
+    selectedCategory = name
+    let tool = ""
+    if (categoryExists(name)) {
+        tool = storeOperate.getCategoryLastTool(name)
+    } else {
+        const smartCommon = storeOperate.getSmartCommon(storeSetting.items.common)
+        for (const feature of storeOperate.getRecently()) {
+            if (smartCommon.includes(feature.tool.name)) {
+                tool = feature.tool.name
+                break;
+            }
+        }
+    }
+    selectTool(tool || categoryTools[0])
+}
+
+const selectTool = (name: string) => {
+    storeOperate.redirectTool(name, storeOperate.getToolLastFeature(name), selectedCategory)
+}
+
+const features = $computed(() => {
+    return toolExists(storeOperate.items.tool) && !getTool(storeOperate.items.tool).isSimple() ? getTool(storeOperate.items.tool).features : []
 })
 
-onUnmounted(() => {
-    event.removeListener(["tool_change", "history_change"], updateHistoryExist)
+const selectFeature = (feature: FeatureInterface) => {
+    storeOperate.redirectTool(storeOperate.items.tool, feature.name, storeOperate.items.category)
+}
+watch(() => {
+    return {
+        tool: storeOperate.items.tool,
+        category: storeOperate.items.category,
+
+    }
+}, ({tool, category}) => {
+    if (!categoryTools.includes(tool as any)) {
+        selectedCategory = category
+    }
 })
+
+watch(() => {
+    return {
+        selectedCategory,
+        tool: storeOperate.items.tool,
+    }
+}, async () => {
+    await nextTick()
+    window.dispatchEvent(new Event('resize'));
+}, {immediate: true})
 </script>
 
 <style scoped>
-.dtool-header-shell {
-    position: relative;
-    z-index: 20;
-    min-width: 0;
-    background: var(--dtool-surface);
-}
-
-.dtool-topbar {
+.dtool-header-top {
+    padding: 0 10px;
+    height: 33px;
+    box-sizing: border-box;
     display: grid;
-    min-height: var(--dtool-topbar-height);
-    grid-template-columns: minmax(13rem, 1fr) minmax(15rem, 30rem) auto;
-    grid-template-areas: "brand search actions";
-    align-items: center;
-    gap: var(--dtool-space-3);
-    padding: var(--dtool-space-2) var(--dtool-space-4);
-    border-bottom: 1px solid var(--dtool-border-subtle);
-    background: var(--dtool-surface-elevated);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-}
-
-.dtool-brand {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: var(--dtool-space-2);
-    grid-area: brand;
-}
-
-.dtool-brand-logo {
-    width: 2.25rem;
-    height: 2.25rem;
-    flex: none;
-    border-radius: 0.6rem;
-    box-shadow: 0 4px 14px color-mix(in srgb, var(--dtool-accent) 20%, transparent);
-}
-
-.dtool-brand-copy {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-}
-
-.dtool-brand-copy strong {
-    color: var(--dtool-text-primary);
-    font-size: var(--dtool-font-callout);
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-}
-
-.dtool-brand-copy small {
+    grid-template-columns: auto minmax(0px, 1fr) auto;
+    border-bottom: solid 1px var(--dtool-border-color);
+    background-color: var(--dtool-block-title-bg-color);
     overflow: hidden;
-    color: var(--dtool-text-tertiary);
-    font-size: var(--dtool-font-caption);
-    text-overflow: ellipsis;
+}
+
+.dtool-header-top-left {
+    display: inline-flex;
+    align-items: center;
+    padding-left: 5px;
+    /* 分类标签超出时横向可滚动（uTools 等固定宽度环境需要） */
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    flex-shrink: 1;
+    min-width: 0;
+}
+.dtool-header-top-left::-webkit-scrollbar {
+    display: none;
+}
+
+.dtool-header-top-right {
+    display: inline-flex;
+    align-items: center;
+}
+
+.dtool-header-category {
+    font-size: 13px;
+    display: inline-flex;
+    height: 100%;
+    align-items: center;
+    padding: 0 .5rem;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    gap: 5px;
+    align-items: center;
+}
+[data-locale="en"] .dtool-header-category{
+    padding: 0 .3rem;
+}
+.dtool-header-middle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    line-height: 20px;
+    padding: 10px 10px 5px;
+}
+
+.dtool-header-tool {
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     white-space: nowrap;
 }
 
-.dtool-topbar-search {
-    min-width: 0;
-    grid-area: search;
-}
-
-.dtool-topbar-actions {
-    grid-area: actions;
-    justify-self: end;
-}
-
-.dtool-history-anchor {
-    position: relative;
+.dtool-header-tool-label {
     display: inline-flex;
+    align-items: center;
+    gap: 5px;
 }
 
-.dtool-history-exists::after {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    width: 7px;
-    height: 7px;
-    border: 2px solid var(--dtool-surface-elevated);
-    border-radius: 50%;
-    background: var(--dtool-accent);
-    content: "";
+.dtool-header-category-current {
+    color: var(--dtool-primary);
+    border-bottom: 2px solid var(--dtool-primary);
 }
 
-@media (max-width: 900px) {
-    .dtool-topbar {
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-            "brand actions"
-            "search search";
-    }
+.dtool-header-category:hover {
+    background-color: var(--primary-focus);
 }
 
-@media (max-width: 640px) {
-    .dtool-topbar {
-        gap: var(--dtool-space-2);
-        padding: var(--dtool-space-2);
+.dtool-header-bottom {
+    box-sizing: border-box;
+    font-size: 14px;
+    padding: 0 10px;
+    height: 26px;
+    border-bottom: solid 1px var(--dtool-border-color);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+}
+
+.dtool-header-feature {
+    display: inline-flex;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1rem;
+    cursor: pointer;
+    white-space: nowrap;
+    gap: 5px;
+    align-items: center;
+}
+
+.dtool-header-feature:hover {
+    background-color: var(--primary-focus);
+}
+
+.dtool-header-feature-current {
+    color: var(--dtool-primary);
+    border-bottom: 2px solid var(--dtool-primary);
+}
+
+/* ===== 小屏适配（≤768px） ===== */
+@media (max-width: 768px) {
+    /* 顶部栏：增高以适应触摸 */
+    .dtool-header-top {
+        height: 42px;
+        padding: 0 8px;
     }
 
-    .dtool-brand-logo {
-        width: 2rem;
-        height: 2rem;
+    .dtool-header-category {
+        padding: 0 0.6rem;
+        font-size: 13px;
+        flex-shrink: 0;
     }
 
-    .dtool-topbar-actions :deep(.dtool-action-secondary) {
+    /* 工具列表区域：限高 + 可滚动 */
+    .dtool-header-middle {
+        max-height: 80px;
+        overflow-y: auto;
+        padding: 8px 8px 4px;
+        gap: 8px 6px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .dtool-header-middle::-webkit-scrollbar {
         display: none;
     }
 
-    .dtool-brand-copy small {
+    .dtool-header-tool {
+        font-size: 13px;
+        padding: 2px 0;
+    }
+
+    /* feature 标签栏：横向可滚动 */
+    .dtool-header-bottom {
+        height: 32px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        justify-content: flex-start;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .dtool-header-bottom::-webkit-scrollbar {
         display: none;
     }
 
-    .dtool-topbar-actions {
-        gap: 0;
+    .dtool-header-feature {
+        padding: 0 0.7rem;
+        font-size: 13px;
+        flex-shrink: 0;
     }
 }
 
+/* ===== 极小屏（≤480px） ===== */
 @media (max-width: 480px) {
-    .dtool-brand :deep(.dtool-ai-badge) {
-        display: none;
+    .dtool-header-top {
+        height: 40px;
+        padding: 0 4px;
+    }
+
+    .dtool-header-category {
+        padding: 0 0.45rem;
+        font-size: 12px;
+    }
+
+    .dtool-header-middle {
+        max-height: 68px;
+        padding: 6px 6px 3px;
+        gap: 6px 4px;
+    }
+
+    .dtool-header-tool {
+        font-size: 12px;
+    }
+
+    .dtool-header-feature {
+        padding: 0 0.5rem;
+        font-size: 12px;
     }
 }
+
 </style>

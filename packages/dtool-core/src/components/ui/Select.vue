@@ -7,7 +7,7 @@
         :style="style"
         ref="container"
     >
-        <details ref="details">
+        <details role="list" ref="details">
             <summary aria-haspopup="listbox" role="button" class="dtool-select-summary">{{ placeholderValue }}</summary>
             <ul role="listbox" class="dtool-select-option-hidden" v-if="!dialog">
                 <li v-if="filterable" class="dtool-select-search-item" @click.stop>
@@ -18,18 +18,10 @@
                         :placeholder="filterPlaceholder"
                     />
                 </li>
-                <li
-                    v-for="item in filteredOptions"
-                    :key="item.value"
-                    role="option"
-                    :aria-selected="item.value === modelValue"
-                >
-                    <a
-                        :class="item.value === modelValue ? 'dtool-select-option-current' : ''"
-                        @click="selected = item.value"
+                <li v-for="item in filteredOptions" :key="item.value" role="option" :aria-selected="item.value === modelValue">
+                    <a @click="selected = item.value">
+                        {{ item.label }}{{ item.description !== "" ? ` - ${item.description}` : "" }}</a
                     >
-                        {{ item.label }}{{ item.description !== "" ? ` - ${item.description}` : "" }}
-                    </a>
                 </li>
                 <li v-if="filterable && filteredOptions.length === 0" class="dtool-select-no-result">
                     No results
@@ -312,64 +304,48 @@ onUnmounted(() => {
     font-size: var(--dtool-form-font-size);
     padding-left: calc(var(--dtool-select-left-padding) + var(--form-element-spacing-horizontal)) !important;
     padding-right: var(--form-element-spacing-horizontal);
-    border-radius: var(--dtool-radius-control);
 }
 
 .dtool-select ul[role="listbox"] {
     --dtool-form-font-size: 0.875rem;
     --form-element-spacing-vertical: 0.8rem;
     --form-element-spacing-horizontal: 0.9rem;
+    font-size: var(--dtool-form-font-size);
+    min-width: calc(var(--dtool-select-menu-width));
+    max-height: 12rem;
+    overflow-y: auto;
     position: fixed;
     z-index: 1000;
+    margin: 0;
+    padding: 4px 0;
+    border: 1px solid var(--dtool-border-color);
+    border-radius: var(--border-radius);
+    background-color: var(--dropdown-background-color);
+    box-shadow: var(--card-box-shadow);
     top: var(--dtool-select-menu-top);
     right: var(--dtool-select-menu-right);
-    bottom: var(--dtool-select-menu-bottom);
     left: var(--dtool-select-menu-left);
-    box-sizing: border-box;
-    min-width: calc(var(--dtool-select-menu-width));
-    max-height: 14rem;
-    margin: 0;
-    padding: var(--dtool-space-1);
-    overflow-y: auto;
-    border: 1px solid var(--dtool-border-subtle);
-    border-radius: var(--dtool-radius-card);
-    background: var(--dtool-surface-elevated);
-    box-shadow: var(--dtool-shadow-float);
-    list-style: none;
-    font-size: var(--dtool-form-font-size);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-}
-
-.dtool-select ul[role="listbox"] > li {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    bottom: var(--dtool-select-menu-bottom);
 }
 
 .dtool-select ul[role="listbox"].dtool-select-option-hidden {
     right: -100000px;
 }
 
-.dtool-select details .dtool-select-summary + ul li a {
+.dtool-select details[role="list"] .dtool-select-summary + ul li a {
     display: block;
-    box-sizing: border-box;
-    padding: 0.55rem 0.75rem;
+    padding: 0 .75rem;
+    border-radius: 0;
+    background-color: var(--dropdown-background-color);
     overflow: unset;
-    border-radius: var(--dtool-radius-sm);
-    background: var(--dtool-surface-elevated);
-    color: var(--dtool-text-primary);
-    text-decoration: none;
     text-overflow: unset;
-    white-space: normal;
     cursor: pointer;
 }
 
-.dtool-select ul[role="listbox"] li a:hover,
-.dtool-select ul[role="listbox"] li a:focus-visible,
-.dtool-select ul[role="listbox"] li a.dtool-select-option-current {
-    background: var(--dtool-surface-hover);
-    color: var(--dtool-accent);
+.dtool-select details[role="list"] .dtool-select-summary + ul li a:hover,
+.dtool-select details[role="list"] .dtool-select-summary + ul li a:focus-visible {
+    background-color: var(--dropdown-hover-background-color);
+    color: var(--dtool-primary);
 }
 
 .dtool-select[data-type="general"] details .dtool-select-summary {
@@ -387,7 +363,7 @@ onUnmounted(() => {
     background-image: var(--icon-chevron);
 }
 
-.dtool-select details .dtool-select-summary::after {
+.dtool-select details[role="list"] .dtool-select-summary::after {
     margin-inline-start: 0.2rem;
 }
 
@@ -408,7 +384,7 @@ onUnmounted(() => {
     border-right: var(--border-width) solid var(--form-element-border-color);
 }
 
-.dtool-select details[open] .dtool-select-summary::after {
+.dtool-select details[role="list"][open] .dtool-select-summary::after {
     transform: rotate(180deg);
 }
 

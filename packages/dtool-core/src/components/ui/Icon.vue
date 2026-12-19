@@ -147,31 +147,23 @@ const click = () => {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--dtool-icon-hit-size);
-    height: var(--dtool-icon-hit-size);
+    width: 1.5rem;
+    height: 1.5rem;
     padding: 0;
-    border: 1px solid transparent;
-    border-radius: var(--dtool-radius-sm);
+    border: 0;
+    border-radius: 2px;
     background: transparent;
-    color: var(--dtool-text-secondary);
+    color: inherit;
     flex: none;
 }
 
 .dtool-icon-control:hover {
-    border-color: var(--dtool-border-subtle);
-    background: var(--dtool-surface-hover);
-    color: var(--dtool-text-primary);
+    background: var(--primary-focus);
+    color: var(--dtool-primary);
 }
 
 .dtool-icon-control:active {
-    background: var(--dtool-surface-active);
-}
-
-@media (max-width: 768px) {
-    .dtool-icon-control {
-        width: var(--dtool-touch-target);
-        height: var(--dtool-touch-target);
-    }
+    background: var(--dtool-primary-focus);
 }
 
 .dtool-icon-reverse {

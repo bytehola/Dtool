@@ -3,7 +3,7 @@
 
 /* Dtool design tokens: semantic roles first, component values second. */
 :root {
-    --dtool-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --dtool-font-ui: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
     --dtool-font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
     --dtool-font-caption: 0.6875rem;
@@ -22,17 +22,17 @@
     --dtool-space-6: 1.5rem;
     --dtool-space-8: 2rem;
 
-    --dtool-radius-sm: 0.375rem;
-    --dtool-radius-control: 0.625rem;
-    --dtool-radius-card: 0.875rem;
-    --dtool-radius-panel: 1.125rem;
+    --dtool-radius-sm: 0.25rem;
+    --dtool-radius-control: 0.25rem;
+    --dtool-radius-card: 0.25rem;
+    --dtool-radius-panel: 0.375rem;
 
     --dtool-sidebar-width: 15.5rem;
     --dtool-topbar-height: 3.5rem;
-    --dtool-control-height: 2.25rem;
-    --dtool-control-height-small: 1.75rem;
-    --dtool-control-height-large: 2.75rem;
-    --dtool-icon-hit-size: 2rem;
+    --dtool-control-height: 2rem;
+    --dtool-control-height-small: 1.5rem;
+    --dtool-control-height-large: 2.5rem;
+    --dtool-icon-hit-size: 1.75rem;
     --dtool-touch-target: 2.75rem;
 
     --dtool-duration-fast: 120ms;
@@ -40,70 +40,70 @@
     --dtool-duration-slow: 240ms;
     --dtool-ease-standard: cubic-bezier(0.2, 0, 0, 1);
     --dtool-focus-ring-width: 2px;
-    --dtool-shadow-card: 0 1px 2px rgba(15, 23, 20, 0.04), 0 8px 24px rgba(15, 23, 20, 0.04);
-    --dtool-shadow-float: 0 12px 40px rgba(15, 23, 20, 0.16), 0 2px 8px rgba(15, 23, 20, 0.08);
+    --dtool-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --dtool-shadow-float: 0 4px 16px rgba(0, 0, 0, 0.16);
 }
 
 [data-theme="light"] {
     color-scheme: light;
 
-    --dtool-app-background: #f3f6f5;
+    --dtool-app-background: #ffffff;
     --dtool-surface: #ffffff;
-    --dtool-surface-secondary: #edf2f0;
-    --dtool-surface-elevated: rgba(255, 255, 255, 0.82);
-    --dtool-surface-hover: #e7eeeb;
-    --dtool-surface-active: #dfe9e5;
+    --dtool-surface-secondary: #f7f7f7;
+    --dtool-surface-elevated: #ffffff;
+    --dtool-surface-hover: #eeeeee;
+    --dtool-surface-active: #e7e7e7;
 
-    --dtool-text-primary: #16211e;
-    --dtool-text-secondary: #4b5a56;
-    --dtool-text-tertiary: #66736f;
+    --dtool-text-primary: #515a6e;
+    --dtool-text-secondary: #606266;
+    --dtool-text-tertiary: #6f737a;
     --dtool-text-inverse: #ffffff;
 
     --dtool-accent: #0f766e;
     --dtool-accent-hover: #115e59;
-    --dtool-accent-soft: #e3f2ef;
+    --dtool-accent-soft: rgba(26, 188, 156, 0.14);
     --dtool-on-accent: #ffffff;
     --dtool-focus-ring: #0f766e;
 
-    --dtool-border-subtle: #d6dfdc;
-    --dtool-border-strong: #7b8b87;
+    --dtool-border-subtle: #dcdfe6;
+    --dtool-border-strong: #a0a6ad;
     --dtool-control-border: #7b8b87;
 
-    --dtool-danger: #b42318;
-    --dtool-danger-soft: #fef3f2;
+    --dtool-danger: #c0341d;
+    --dtool-danger-soft: #fef0f0;
     --dtool-warning: #9a5b13;
     --dtool-warning-soft: #fff8eb;
     --dtool-success: #18794e;
     --dtool-success-soft: #ecfdf3;
 
-    --dtool-mask-color: rgba(15, 23, 20, 0.38);
-    --dtool-scrollbar-thumb: rgba(76, 91, 86, 0.32);
+    --dtool-mask-color: rgba(0, 0, 0, 0.3);
+    --dtool-scrollbar-thumb: rgba(144, 147, 153, 0.45);
 }
 
 [data-theme="dark"] {
     color-scheme: dark;
 
-    --dtool-app-background: #0f1413;
-    --dtool-surface: #161d1b;
-    --dtool-surface-secondary: #1d2623;
-    --dtool-surface-elevated: rgba(22, 29, 27, 0.86);
-    --dtool-surface-hover: #25302d;
-    --dtool-surface-active: #2d3a36;
+    --dtool-app-background: #242424;
+    --dtool-surface: #242424;
+    --dtool-surface-secondary: #333333;
+    --dtool-surface-elevated: #333333;
+    --dtool-surface-hover: #4a4a4a;
+    --dtool-surface-active: #616161;
 
-    --dtool-text-primary: #eef6f3;
-    --dtool-text-secondary: #b7c5c0;
-    --dtool-text-tertiary: #94a3a0;
+    --dtool-text-primary: #bbc6ce;
+    --dtool-text-secondary: #a3a6ad;
+    --dtool-text-tertiary: #9ea2a8;
     --dtool-text-inverse: #062b27;
 
     --dtool-accent: #2dd4bf;
     --dtool-accent-hover: #5eead4;
-    --dtool-accent-soft: rgba(45, 212, 191, 0.12);
+    --dtool-accent-soft: rgba(45, 212, 191, 0.14);
     --dtool-on-accent: #062b27;
     --dtool-focus-ring: #5eead4;
 
-    --dtool-border-subtle: #2b3733;
-    --dtool-border-strong: #5f6f69;
-    --dtool-control-border: #5f6f69;
+    --dtool-border-subtle: #4c4d4f;
+    --dtool-border-strong: #747678;
+    --dtool-control-border: #7b8b87;
 
     --dtool-danger: #ff8a80;
     --dtool-danger-soft: rgba(255, 138, 128, 0.12);
@@ -112,69 +112,69 @@
     --dtool-success: #6ee7b7;
     --dtool-success-soft: rgba(110, 231, 183, 0.12);
 
-    --dtool-mask-color: rgba(0, 0, 0, 0.58);
-    --dtool-scrollbar-thumb: rgba(183, 197, 192, 0.28);
+    --dtool-mask-color: rgba(0, 0, 0, 0.55);
+    --dtool-scrollbar-thumb: rgba(163, 166, 173, 0.38);
 }
 
 :root:not([data-theme]) {
     color-scheme: light;
-    --dtool-app-background: #f3f6f5;
+    --dtool-app-background: #ffffff;
     --dtool-surface: #ffffff;
-    --dtool-surface-secondary: #edf2f0;
-    --dtool-surface-elevated: rgba(255, 255, 255, 0.82);
-    --dtool-surface-hover: #e7eeeb;
-    --dtool-surface-active: #dfe9e5;
-    --dtool-text-primary: #16211e;
-    --dtool-text-secondary: #4b5a56;
-    --dtool-text-tertiary: #66736f;
+    --dtool-surface-secondary: #f7f7f7;
+    --dtool-surface-elevated: #ffffff;
+    --dtool-surface-hover: #eeeeee;
+    --dtool-surface-active: #e7e7e7;
+    --dtool-text-primary: #515a6e;
+    --dtool-text-secondary: #606266;
+    --dtool-text-tertiary: #6f737a;
     --dtool-text-inverse: #ffffff;
     --dtool-accent: #0f766e;
     --dtool-accent-hover: #115e59;
-    --dtool-accent-soft: #e3f2ef;
+    --dtool-accent-soft: rgba(26, 188, 156, 0.14);
     --dtool-on-accent: #ffffff;
     --dtool-focus-ring: #0f766e;
-    --dtool-border-subtle: #d6dfdc;
-    --dtool-border-strong: #7b8b87;
+    --dtool-border-subtle: #dcdfe6;
+    --dtool-border-strong: #a0a6ad;
     --dtool-control-border: #7b8b87;
-    --dtool-danger: #b42318;
-    --dtool-danger-soft: #fef3f2;
+    --dtool-danger: #c0341d;
+    --dtool-danger-soft: #fef0f0;
     --dtool-warning: #9a5b13;
     --dtool-warning-soft: #fff8eb;
     --dtool-success: #18794e;
     --dtool-success-soft: #ecfdf3;
-    --dtool-mask-color: rgba(15, 23, 20, 0.38);
-    --dtool-scrollbar-thumb: rgba(76, 91, 86, 0.32);
+    --dtool-mask-color: rgba(0, 0, 0, 0.3);
+    --dtool-scrollbar-thumb: rgba(144, 147, 153, 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
         color-scheme: dark;
-        --dtool-app-background: #0f1413;
-        --dtool-surface: #161d1b;
-        --dtool-surface-secondary: #1d2623;
-        --dtool-surface-elevated: rgba(22, 29, 27, 0.86);
-        --dtool-surface-hover: #25302d;
-        --dtool-surface-active: #2d3a36;
-        --dtool-text-primary: #eef6f3;
-        --dtool-text-secondary: #b7c5c0;
-        --dtool-text-tertiary: #94a3a0;
+        --dtool-app-background: #242424;
+        --dtool-surface: #242424;
+        --dtool-surface-secondary: #333333;
+        --dtool-surface-elevated: #333333;
+        --dtool-surface-hover: #4a4a4a;
+        --dtool-surface-active: #616161;
+        --dtool-text-primary: #bbc6ce;
+        --dtool-text-secondary: #a3a6ad;
+        --dtool-text-tertiary: #9ea2a8;
         --dtool-text-inverse: #062b27;
         --dtool-accent: #2dd4bf;
         --dtool-accent-hover: #5eead4;
-        --dtool-accent-soft: rgba(45, 212, 191, 0.12);
+        --dtool-accent-soft: rgba(45, 212, 191, 0.14);
         --dtool-on-accent: #062b27;
         --dtool-focus-ring: #5eead4;
-        --dtool-border-subtle: #2b3733;
-        --dtool-border-strong: #5f6f69;
-        --dtool-control-border: #5f6f69;
+        --dtool-border-subtle: #4c4d4f;
+        --dtool-border-strong: #747678;
+        --dtool-control-border: #7b8b87;
         --dtool-danger: #ff8a80;
         --dtool-danger-soft: rgba(255, 138, 128, 0.12);
         --dtool-warning: #f7c873;
         --dtool-warning-soft: rgba(247, 200, 115, 0.12);
         --dtool-success: #6ee7b7;
         --dtool-success-soft: rgba(110, 231, 183, 0.12);
-        --dtool-mask-color: rgba(0, 0, 0, 0.58);
-        --dtool-scrollbar-thumb: rgba(183, 197, 192, 0.28);
+        --dtool-mask-color: rgba(0, 0, 0, 0.55);
+        --dtool-scrollbar-thumb: rgba(163, 166, 173, 0.38);
     }
 }
 

@@ -1,17 +1,11 @@
 <template>
     <Suspense>
-        <div class="dtool-global" :data-layout="storeSetting.items.layout">
-            <a class="dtool-skip-link" href="#dtool-main">{{ $t("main_skip_to_content") }}</a>
-            <template v-if="storeSetting.items.layout === 'simple'">
-                <SimpleHeader/>
-                <Content/>
-                <SimpleBottom/>
-            </template>
-            <template v-else>
-                <ComplexHeader/>
-                <Content/>
-                <ComplexBottom/>
-            </template>
+        <div class="dtool-global">
+            <SimpleHeader v-if="storeSetting.items.layout === 'simple'"/>
+            <ComplexHeader v-else/>
+            <Content/>
+            <SimpleBottom v-if="storeSetting.items.layout === 'simple'"/>
+            <ComplexBottom v-else/>
         </div>
     </Suspense>
 </template>
@@ -80,19 +74,10 @@ onMounted(() => {
 .dtool-global {
     display: grid;
     width: 100%;
+    height: 100vh;
     height: 100dvh;
     min-height: 0;
-    color: var(--dtool-text-primary);
-    background: var(--dtool-app-background);
-}
-
-.dtool-global[data-layout="simple"] {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-}
-
-.dtool-global[data-layout="complex"] {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr) auto;
 }
 </style>

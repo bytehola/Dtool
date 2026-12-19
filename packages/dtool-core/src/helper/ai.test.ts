@@ -12,6 +12,7 @@ describe("helper/ai registry", () => {
         expect(toolSupportsAi("configConvert")).toBe(true);
         expect(toolSupportsAi("copilot")).toBe(true);
         expect(toolSupportsAi("shell")).toBe(true);
+        expect(toolSupportsAi("sqlGenerate")).toBe(true);
         expect(toolSupportsAi("hash")).toBe(false);
     });
 

@@ -167,8 +167,8 @@ export const _tools = {
         feature: ["ipv4", "ipv6"],
         parent_directory: "",
     },
-    sqlFillParameter: {
-        feature: ["sqlFillParameter"],
+    sqlGenerate: {
+        feature: ["sqlGenerate"],
         parent_directory: "",
     },
     httpSnippet: {
@@ -260,7 +260,7 @@ export const _categoryTool: Record<CategoryType, ToolType[]> = {
     data: ["json", "msgpack", "configConvert", "serialize", "radix", "ascii", "arm", "mongoObjectId"],
     text: ["text", "pinyin", "variableConversion", "diffs", "regex", "zhNumber", "code"],
     network: ["ip", "urlParse", "websocket", "httpSnippet", "userAgent", "dockerCompose"],
-    dev: ["copilot", "shell", "crontab", "sqlFillParameter", "stacktrace", "chmod", "dataValidation", "color", "unit", "time"],
+    dev: ["copilot", "shell", "crontab", "sqlGenerate", "stacktrace", "chmod", "dataValidation", "color", "unit", "time"],
     generate: ["qrCode", "barcode", "randomString", "uuid", "binary", "ipcalc", "numberCalc"],
 };
 

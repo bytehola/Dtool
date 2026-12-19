@@ -136,7 +136,7 @@ AI 功能包括：
 - Regex Test Lab：生成正则与正反测试用例，并在本地验证
 - Shell 命令生成、参数解释和风险提示，不自动执行
 - JSON 提取、代码解释、Diff 总结
-- Cron 生成、SQL 解释、配置格式识别
+- Cron 生成、SQL 代码生成、配置格式识别
 - Stacktrace、HTTP 请求、URL 和 User-Agent 分析
 
 AI 配置保存在当前宿主本地存储。使用远程模型时，输入内容会发送到用户配置的模型服务商。
@@ -150,7 +150,7 @@ AI 配置保存在当前宿主本地存储。使用远程模型时，输入内�
 | 数据处理 | JSON 工具、MsgPack、配置格式互转、序列化转换、进制转换、ASCII、ARM/HEX、MongoDB ObjectId |
 | 文本工具 | 文本处理、汉字转拼音、变量名转换、文本差异对比、正则表达式、中文数字、代码格式化 |
 | 网络/Web | IP 地址查询、URL 解析、WebSocket、HTTP Snippet、User-Agent 解析、Docker Compose |
-| 开发辅助 | Copilot、Shell 命令助手、Crontab、SQL 参数填充、Stacktrace 格式化、Chmod、BCC/CRC/LRC、颜色、单位换算、时间日期 |
+| 开发辅助 | Copilot、Shell 命令助手、Crontab、SQL代码生成、Stacktrace 格式化、Chmod、BCC/CRC/LRC、颜色、单位换算、时间日期 |
 | 生成器 | 二维码、条形码、随机字符串、UUID、原码/反码/补码、IP 网络计算器、数字计算器 |
 
 ## 数据与隐私

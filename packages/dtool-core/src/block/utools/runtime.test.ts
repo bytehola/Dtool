@@ -137,6 +137,23 @@ describe("uTools keyword defaults", () => {
         }));
     });
 
+    it("migrates the legacy SQL parameter filling feature to SQL generation", () => {
+        const legacyFeature = {
+            code: "dtool-sqlFillParameter-sqlFillParameter-customize",
+            explain: "legacy sql fill",
+            platform: ["darwin", "win32", "linux"],
+            cmds: ["legacy-sql-keyword"],
+        };
+        const { features } = createUtoolsEnvironment([legacyFeature]);
+        const { initializer } = createInitializer("custom");
+
+        runtime.initialize(initializer as any);
+
+        expect(features.has("dtool-sqlGenerate-sqlGenerate-customize")).toBe(true);
+        expect(features.has("dtool-sqlFillParameter-sqlFillParameter-customize")).toBe(false);
+        expect(features.get("dtool-sqlGenerate-sqlGenerate-customize")?.cmds).toEqual(["legacy-sql-keyword"]);
+    });
+
     it("synchronizes missing generated features when search mode is already configured", () => {
         const existingFeature = buildLegacyDynamicFeatures(translate)[0];
         const { features, utools } = createUtoolsEnvironment([existingFeature]);

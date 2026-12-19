@@ -153,14 +153,22 @@ const contentTriggerFeatureCodes = new Set(
 
 const legacyCustomizeFeaturePrefix = "ctool-";
 const legacyMainFeatureCode = "Ctool";
+const renamedFeatureCodes = new Map([
+    ["dtool-sqlFillParameter-sqlFillParameter-customize", "dtool-sqlGenerate-sqlGenerate-customize"],
+]);
 
 export const isLegacyManagedFeatureCode = (code: string): boolean => {
-    return code === legacyMainFeatureCode
+    return renamedFeatureCodes.has(code)
+        || code === legacyMainFeatureCode
         || (code.startsWith(legacyCustomizeFeaturePrefix)
             && (code.endsWith("-customize") || code.endsWith("-content")));
 };
 
 export const toCurrentFeatureCode = (code: string): string | null => {
+    const renamedCode = renamedFeatureCodes.get(code);
+    if (renamedCode) {
+        return renamedCode;
+    }
     if (!code.startsWith(legacyCustomizeFeaturePrefix)) {
         return null;
     }

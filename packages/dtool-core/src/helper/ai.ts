@@ -4,7 +4,7 @@ const AI_SUPPORTED_FEATURES = [
     {tool: "json", feature: "json"},
     {tool: "regex", feature: "regex"},
     {tool: "crontab", feature: "crontab"},
-    {tool: "sqlFillParameter", feature: "sqlFillParameter"},
+    {tool: "sqlGenerate", feature: "sqlGenerate"},
     {tool: "stacktrace", feature: "stacktrace"},
     {tool: "configConvert", feature: "configConvert"},
     {tool: "httpSnippet", feature: "httpSnippet"},

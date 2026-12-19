@@ -1,4 +1,4 @@
-import {readFileSync} from "node:fs";
+import {readFileSync, statSync} from "node:fs";
 import {proxy} from "dtool-config";
 import {describe, expect, it} from "vitest";
 
@@ -13,6 +13,21 @@ describe("product branding", () => {
             expect(readHtmlTitle(path)).toBe("Dtool");
         },
     );
+
+    it.each(["../index.html", "../tool.html", "../popup.html"])(
+        "uses the bracket gate icon in %s",
+        path => {
+            expect(readText(path)).toContain('icon/bracket-gate.svg');
+        },
+    );
+
+    it("ships the bracket gate icon in every host size", () => {
+        expect(readText("../public/icon/bracket-gate.svg")).toContain("Bracket Gate");
+        for (const file of ["icon_60.png", "icon_96.png", "icon_180.png", "icon_512.png", "icon_1024.png", "icon_chrome.png", "icon_utools.png"]) {
+            expect(statSync(new URL(`../public/icon/${file}`, import.meta.url)).size).toBeGreaterThan(0);
+        }
+        expect(statSync(new URL("../public/favicon.ico", import.meta.url)).size).toBeGreaterThan(0);
+    });
 
     it("uses Dtool in the uTools manifest", () => {
         const manifest = JSON.parse(readText("../../dtool-adapter/utools/resources/plugin.json"));

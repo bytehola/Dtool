@@ -8,12 +8,9 @@
                 <SimpleBottom/>
             </template>
             <template v-else>
-                <ComplexSidebar/>
-                <div class="dtool-workspace">
-                    <ComplexHeader/>
-                    <Content/>
-                    <ComplexBottom/>
-                </div>
+                <ComplexHeader/>
+                <Content/>
+                <ComplexBottom/>
             </template>
         </div>
     </Suspense>
@@ -25,7 +22,6 @@ import Message from "@/helper/message"
 import {getErrorMessage} from "@/helper/error"
 import SimpleHeader from "@/block/layout/simple/Header.vue"
 import SimpleBottom from "@/block/layout/simple/Bottom.vue"
-import ComplexSidebar from "@/block/layout/complex/Sidebar.vue"
 import ComplexHeader from "@/block/layout/complex/Header.vue"
 import ComplexBottom from "@/block/layout/complex/Bottom.vue"
 import useSetting, {useTheme} from "@/store/setting"
@@ -96,22 +92,7 @@ onMounted(() => {
 }
 
 .dtool-global[data-layout="complex"] {
-    grid-template-columns: var(--dtool-sidebar-width) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-}
-
-.dtool-workspace {
-    display: grid;
-    min-width: 0;
-    min-height: 0;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
-    overflow: hidden;
-}
-
-@media (max-width: 1100px) {
-    .dtool-global[data-layout="complex"] {
-        grid-template-columns: minmax(0, 1fr);
-    }
 }
 </style>

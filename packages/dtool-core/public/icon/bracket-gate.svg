@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title desc">
+  <title id="title">括号门 — Bracket Gate</title>
+  <desc id="desc">钴蓝圆角方块中，一对象牙白方括号构成敞开的门，中央一枚琥珀色光标像门缝透出的光。</desc>
+  <defs>
+    <linearGradient id="bg" x1="110" y1="70" x2="900" y2="960" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3372FF"/>
+      <stop offset="0.55" stop-color="#1745E0"/>
+      <stop offset="1" stop-color="#0A22A2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="512" r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8BC2FF" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#8BC2FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cursor" x1="466" y1="400" x2="558" y2="624" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE08A"/>
+      <stop offset="1" stop-color="#FFB940"/>
+    </linearGradient>
+    <clipPath id="squircle">
+      <rect width="1024" height="1024" rx="230"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#squircle)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <circle cx="512" cy="512" r="300" fill="url(#glow)"/>
+    <path d="M 372 298 H 270 Q 226 298 226 342 V 682 Q 226 726 270 726 H 372" fill="none" stroke="#FFF8E8" stroke-width="104" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 652 298 H 754 Q 798 298 798 342 V 682 Q 798 726 754 726 H 652" fill="none" stroke="#FFF8E8" stroke-width="104" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="478" y="418" width="92" height="224" rx="46" fill="#071B77" opacity="0.3"/>
+    <rect x="466" y="400" width="92" height="224" rx="46" fill="url(#cursor)"/>
+    <rect x="5" y="5" width="1014" height="1014" rx="225" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="10"/>
+  </g>
+</svg>

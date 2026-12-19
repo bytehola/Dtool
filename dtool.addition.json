@@ -1272,19 +1272,62 @@
 			]
 		},
 		{
-			"name": "sqlFillParameter",
-			"feature": "sqlFillParameter",
+			"name": "sqlGenerate",
+			"feature": "sqlGenerate",
 			"keyword": [
-				"sqlFillParameter",
-				"SQL参数填充",
-				"Fill SQL Parameters"
+				"sqlGenerate",
+				"SQL代码生成",
+				"SQL",
+				"SQL生成",
+				"自然语言生成SQL",
+				"查询语句",
+				"建表语句",
+				"数据库",
+				"AI SQL",
+				"text to sql",
+				"SQL Generator",
+				"SQL generator",
+				"SQL generation",
+				"natural language SQL",
+				"query builder",
+				"DDL",
+				"database"
 			],
 			"search": [
-				"sqlfillparameter",
-				"sql参数填充",
-				"sqlcanshutianchong",
-				"sqlcstc",
-				"fill sql parameters"
+				"sqlgenerate",
+				"sql代码生成",
+				"sql",
+				"sql生成",
+				"自然语言生成sql",
+				"查询语句",
+				"建表语句",
+				"数据库",
+				"ai sql",
+				"text to sql",
+				"aisql",
+				"texttosql",
+				"sqldaimashengcheng",
+				"sqldmsc",
+				"sqlshengcheng",
+				"sqlsc",
+				"ziranyuyanshengchengsql",
+				"zryyscsql",
+				"chaxunyuju",
+				"cxyj",
+				"jianbiaoyuju",
+				"jbyj",
+				"shujuku",
+				"sjk",
+				"sql generator",
+				"sql generation",
+				"natural language sql",
+				"query builder",
+				"ddl",
+				"database",
+				"sqlgenerator",
+				"sqlgeneration",
+				"naturallanguagesql",
+				"querybuilder"
 			]
 		},
 		{
@@ -2552,15 +2595,6 @@
 				"main_crontab_ai_generate_placeholder": {
 					"message": "例如：工作日每天 9 点到 18 点每半小时执行一次"
 				},
-				"main_sqlFillParameter_ai_explain": {
-					"message": "AI 解释"
-				},
-				"main_sqlFillParameter_ai_explain_empty": {
-					"message": "请先输入要解释的 SQL"
-				},
-				"main_sqlFillParameter_ai_explain_result": {
-					"message": "SQL 解释结果"
-				},
 				"main_stacktrace_ai_analyze": {
 					"message": "AI 分析"
 				},
@@ -2927,8 +2961,11 @@
 				"tool_ipcalc_ipv6": {
 					"message": "IPv6"
 				},
-				"tool_sqlFillParameter": {
-					"message": "SQL参数填充"
+				"tool_sqlGenerate": {
+					"message": "SQL代码生成"
+				},
+				"tool_sqlGenerate_sqlGenerate_keywords": {
+					"message": "SQL,SQL生成,SQL代码生成,自然语言生成SQL,查询语句,建表语句,数据库,AI SQL,text to sql"
 				},
 				"tool_httpSnippet": {
 					"message": "Http请求代码"
@@ -3266,11 +3303,8 @@
 				"tool_ipcalc_ipv6_keywords": {
 					"message": ""
 				},
-				"tool_sqlFillParameter_sqlFillParameter": {
-					"message": "SQL参数填充"
-				},
-				"tool_sqlFillParameter_sqlFillParameter_keywords": {
-					"message": ""
+				"tool_sqlGenerate_sqlGenerate": {
+					"message": "SQL代码生成"
 				},
 				"tool_httpSnippet_httpSnippet": {
 					"message": "Http请求代码"
@@ -5520,26 +5554,74 @@
 				"ipcalc_wildcard_noncontiguous": {
 					"message": "非连续通配符"
 				},
-				"sqlFillParameter_parameter": {
-					"message": "参数"
+				"sqlGenerate_title": {
+					"message": "SQL代码生成"
 				},
-				"sqlFillParameter_parameter_too_little": {
-					"message": "参数个数不足"
+				"sqlGenerate_description": {
+					"message": "用自然语言生成 SQL。可提供表结构、字段和业务约束，生成结果不会被自动执行。"
 				},
-				"sqlFillParameter_named_param_missing": {
-					"message": "未找到具名参数: {name}",
-					"placeholders": [
-						"name"
-					]
+				"sqlGenerate_request": {
+					"message": "需求描述"
 				},
-				"sqlFillParameter_ai_explain": {
-					"message": "AI 解释"
+				"sqlGenerate_request_placeholder": {
+					"message": "例如：查询最近 7 天注册且完成首单的用户，按注册时间倒序返回前 100 条"
 				},
-				"sqlFillParameter_ai_explain_result": {
-					"message": "SQL 解释"
+				"sqlGenerate_context": {
+					"message": "表结构与上下文（可选）"
 				},
-				"sqlFillParameter_ai_explain_empty": {
-					"message": "请先输入 SQL 语句"
+				"sqlGenerate_context_placeholder": {
+					"message": "例如：users(id, name, status, created_at)；orders(id, user_id, amount, created_at)"
+				},
+				"sqlGenerate_dialect": {
+					"message": "SQL 方言"
+				},
+				"sqlGenerate_generate": {
+					"message": "生成 SQL"
+				},
+				"sqlGenerate_stop": {
+					"message": "停止"
+				},
+				"sqlGenerate_copy_sql": {
+					"message": "复制 SQL"
+				},
+				"sqlGenerate_sql": {
+					"message": "SQL"
+				},
+				"sqlGenerate_explanation": {
+					"message": "说明与风险"
+				},
+				"sqlGenerate_thinking_process": {
+					"message": "思考过程"
+				},
+				"sqlGenerate_empty_input": {
+					"message": "请输入 SQL 生成需求"
+				},
+				"sqlGenerate_safety_note": {
+					"message": "Dtool 只生成 SQL，不会连接或执行数据库。执行前请检查表名、字段、权限和破坏性操作。"
+				},
+				"sqlGenerate_quick_query": {
+					"message": "条件查询"
+				},
+				"sqlGenerate_quick_query_prompt": {
+					"message": "生成一个按状态和创建时间筛选、支持分页的条件查询"
+				},
+				"sqlGenerate_quick_join": {
+					"message": "联表查询"
+				},
+				"sqlGenerate_quick_join_prompt": {
+					"message": "根据用户表和订单表生成最近 30 天消费金额排行，包含用户名、订单数和总金额"
+				},
+				"sqlGenerate_quick_aggregate": {
+					"message": "统计报表"
+				},
+				"sqlGenerate_quick_aggregate_prompt": {
+					"message": "按日期统计每天的订单数量、支付金额和退款金额，并输出连续日期趋势"
+				},
+				"sqlGenerate_quick_insert": {
+					"message": "插入数据"
+				},
+				"sqlGenerate_quick_insert_prompt": {
+					"message": "生成一条插入语句，包含唯一键冲突处理，并返回写入后的主键"
 				},
 				"color_input_placeholder": {
 					"message": "请输入颜色 {0} 值 例子:{1}",
@@ -6630,15 +6712,6 @@
 				"main_crontab_ai_generate_placeholder": {
 					"message": "For example: every 30 minutes from 9:00 to 18:00 on weekdays"
 				},
-				"main_sqlFillParameter_ai_explain": {
-					"message": "AI Explain"
-				},
-				"main_sqlFillParameter_ai_explain_empty": {
-					"message": "Please enter the SQL to explain first"
-				},
-				"main_sqlFillParameter_ai_explain_result": {
-					"message": "SQL Explanation"
-				},
 				"main_stacktrace_ai_analyze": {
 					"message": "AI Analyze"
 				},
@@ -6990,8 +7063,11 @@
 				"tool_ipcalc_ipv6": {
 					"message": "IPv6"
 				},
-				"tool_sqlFillParameter": {
-					"message": "Fill SQL Parameters"
+				"tool_sqlGenerate": {
+					"message": "SQL Generator"
+				},
+				"tool_sqlGenerate_sqlGenerate_keywords": {
+					"message": "SQL,SQL generator,SQL generation,natural language SQL,query builder,DDL,database,AI SQL,text to sql"
 				},
 				"tool_httpSnippet": {
 					"message": "Http Request Code"
@@ -7341,11 +7417,8 @@
 				"tool_ipcalc_ipv6_keywords": {
 					"message": ""
 				},
-				"tool_sqlFillParameter_sqlFillParameter": {
-					"message": "Fill SQL Parameters"
-				},
-				"tool_sqlFillParameter_sqlFillParameter_keywords": {
-					"message": ""
+				"tool_sqlGenerate_sqlGenerate": {
+					"message": "SQL Generator"
 				},
 				"tool_httpSnippet_httpSnippet": {
 					"message": "Http Request Code"
@@ -9598,26 +9671,74 @@
 				"ipcalc_wildcard_noncontiguous": {
 					"message": "Non-contiguous"
 				},
-				"sqlFillParameter_parameter": {
-					"message": "Parameter"
+				"sqlGenerate_title": {
+					"message": "SQL Generator"
 				},
-				"sqlFillParameter_parameter_too_little": {
-					"message": "No Enough Parameters"
+				"sqlGenerate_description": {
+					"message": "Generate SQL from natural language with optional schema and business context. Generated SQL is never executed automatically."
 				},
-				"sqlFillParameter_named_param_missing": {
-					"message": "Named parameter not found: {name}",
-					"placeholders": [
-						"name"
-					]
+				"sqlGenerate_request": {
+					"message": "Requirement"
 				},
-				"sqlFillParameter_ai_explain": {
-					"message": "AI Explain"
+				"sqlGenerate_request_placeholder": {
+					"message": "For example: find users who registered and completed their first order in the last 7 days, newest first, limit 100"
 				},
-				"sqlFillParameter_ai_explain_result": {
-					"message": "SQL Explanation"
+				"sqlGenerate_context": {
+					"message": "Schema and Context (optional)"
 				},
-				"sqlFillParameter_ai_explain_empty": {
-					"message": "Please enter a SQL statement first"
+				"sqlGenerate_context_placeholder": {
+					"message": "For example: users(id, name, status, created_at); orders(id, user_id, amount, created_at)"
+				},
+				"sqlGenerate_dialect": {
+					"message": "SQL Dialect"
+				},
+				"sqlGenerate_generate": {
+					"message": "Generate SQL"
+				},
+				"sqlGenerate_stop": {
+					"message": "Stop"
+				},
+				"sqlGenerate_copy_sql": {
+					"message": "Copy SQL"
+				},
+				"sqlGenerate_sql": {
+					"message": "SQL"
+				},
+				"sqlGenerate_explanation": {
+					"message": "Explanation and Risks"
+				},
+				"sqlGenerate_thinking_process": {
+					"message": "Thinking Process"
+				},
+				"sqlGenerate_empty_input": {
+					"message": "Please describe the SQL you want to generate"
+				},
+				"sqlGenerate_safety_note": {
+					"message": "Dtool only generates SQL and never connects to or executes a database. Review table names, columns, permissions, and destructive operations before running it."
+				},
+				"sqlGenerate_quick_query": {
+					"message": "Filtered Query"
+				},
+				"sqlGenerate_quick_query_prompt": {
+					"message": "Generate a paginated query filtered by status and creation time"
+				},
+				"sqlGenerate_quick_join": {
+					"message": "Join Query"
+				},
+				"sqlGenerate_quick_join_prompt": {
+					"message": "Using user and order tables, rank spending over the last 30 days with user name, order count, and total amount"
+				},
+				"sqlGenerate_quick_aggregate": {
+					"message": "Analytics"
+				},
+				"sqlGenerate_quick_aggregate_prompt": {
+					"message": "Report daily order count, paid amount, and refunded amount as a continuous date trend"
+				},
+				"sqlGenerate_quick_insert": {
+					"message": "Insert Row"
+				},
+				"sqlGenerate_quick_insert_prompt": {
+					"message": "Generate an insert with unique-key conflict handling that returns the written primary key"
 				},
 				"color_input_placeholder": {
 					"message": "Please enter color {0} value, e.g. {1}",

@@ -61,8 +61,12 @@ jobs:
             - name: Package host artifacts
               run: |
                   node release.cjs init
+                  pnpm --filter dtool-adapter-chrome run platform-release
+                  pnpm --filter dtool-adapter-edge run platform-release
+                  pnpm --filter dtool-adapter-firefox run platform-release
                   pnpm --filter dtool-adapter-utools run platform-release
                   pnpm --filter dtool-adapter-ztools run platform-release
+                  pnpm --filter dtool-adapter-web run platform-release
 
             - name: Verify host artifacts
               run: pnpm run verify:packages

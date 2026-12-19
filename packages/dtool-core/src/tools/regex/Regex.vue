@@ -28,12 +28,12 @@
                 :disabled="action.current.is_delete"
                 :height="80"
                 v-model="action.current.replace"
-                :placeholder="$t('regex_replace_content_hint')"
+                :placeholder="$t('main_regex_replace_content_hint')"
             />
             <template #extra>
                 <Align>
                     <Bool border :size="'small'" v-model="action.current.is_delete" :label="$t('regex_delete')" />
-                    <span style="font-size: 12px; color: var(--dtool-info-color);">{{ $t('regex_replace_mode_tip') }}</span>
+                    <span style="font-size: 12px; color: var(--dtool-info-color);">{{ $t('main_regex_replace_mode_tip') }}</span>
                 </Align>
             </template>
         </Display>

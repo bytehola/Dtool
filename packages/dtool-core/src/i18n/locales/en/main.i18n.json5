@@ -48,6 +48,9 @@
     "ui_enable": "Enable",
     "ui_disable": "Disable",
     "ui_other": "Other",
+    "skip_to_content": "Skip to main content",
+    "app_tagline": "Developer toolkit",
+    "unknown_error": "An unknown error occurred",
     // views
     "setting_language": "Language",
     "setting_layout": "Page Layout",

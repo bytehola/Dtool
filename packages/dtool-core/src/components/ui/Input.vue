@@ -9,6 +9,8 @@
             :readonly="readonly"
             :type="type"
             v-bind="$attrs"
+            @focus="emit('focus', $event)"
+            @blur="emit('blur', $event)"
         />
         <div class="dtool-input-left" ref="inputLeft">
             <template v-if="$slots.prefix || label !== '' || $slots.prepend">
@@ -93,6 +95,8 @@ const emit = defineEmits<{
     (e: "update:modelValue", value: string): void;
     (e: "load", value: HTMLInputElement): void;
     (e: "change", value: string): void;
+    (e: "focus", event: FocusEvent): void;
+    (e: "blur", event: FocusEvent): void;
 }>();
 
 const container = $ref<HTMLInputElement | null>(null);
@@ -189,6 +193,13 @@ const updatePadding = () => {
     padding-left: calc(var(--dtool-input-left-padding) + var(--form-element-spacing-horizontal)) !important;
     padding-right: calc(var(--dtool-input-right-padding) + var(--form-element-spacing-horizontal)) !important;
     height: calc(var(--height)) !important;
+    border-radius: var(--dtool-radius-control) !important;
+    transition: border-color var(--dtool-duration-fast) var(--dtool-ease-standard),
+        background-color var(--dtool-duration-fast) var(--dtool-ease-standard);
+}
+
+.dtool-input > input:hover {
+    border-color: var(--dtool-border-strong);
 }
 
 .dtool-input-append,

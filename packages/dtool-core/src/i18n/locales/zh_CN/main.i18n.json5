@@ -48,6 +48,9 @@
     "ui_enable": "启用",
     "ui_disable": "禁用",
     "ui_other": "其他",
+    "skip_to_content": "跳到主要内容",
+    "app_tagline": "开发工具箱",
+    "unknown_error": "发生未知错误",
     // 界面
     "setting_language": "语言",
     "setting_layout": "页面布局",

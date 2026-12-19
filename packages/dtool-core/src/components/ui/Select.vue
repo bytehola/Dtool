@@ -7,7 +7,7 @@
         :style="style"
         ref="container"
     >
-        <details role="list" ref="details">
+        <details ref="details">
             <summary aria-haspopup="listbox" role="button" class="dtool-select-summary">{{ placeholderValue }}</summary>
             <ul role="listbox" class="dtool-select-option-hidden" v-if="!dialog">
                 <li v-if="filterable" class="dtool-select-search-item" @click.stop>
@@ -304,6 +304,7 @@ onUnmounted(() => {
     font-size: var(--dtool-form-font-size);
     padding-left: calc(var(--dtool-select-left-padding) + var(--form-element-spacing-horizontal)) !important;
     padding-right: var(--form-element-spacing-horizontal);
+    border-radius: var(--dtool-radius-control);
 }
 
 .dtool-select ul[role="listbox"] {

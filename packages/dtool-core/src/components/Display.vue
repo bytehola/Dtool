@@ -2,7 +2,7 @@
     <template v-if="is">
         <div class="dtool-display" v-bind="$attrs">
             <slot></slot>
-            <div :style="extraStyle" style="display: inline-flex">
+            <div class="dtool-display-extra-wrapper" :style="extraStyle">
                 <span
                     ref="extra"
                     class="dtool-display-extra" :class="[
@@ -13,15 +13,15 @@
                     ]"
                 >
                     <template v-if="isToggle && position.includes('right')">
-                        <Tooltip
-                            :content="
-                                $t(isShowExtra ? 'component_display_fold_option' : 'component_display_expand_option')
-                            "
-                        >
-                            <div class="dtool-display-toggle" @click="extraToggle">
-                                <Icon :size="10" :name="'toggle'" hover />
-                            </div>
-                        </Tooltip>
+                        <Icon
+                            interactive
+                            class="dtool-display-toggle"
+                            :size="12"
+                            name="toggle"
+                            hover
+                            :tooltip="$t(isShowExtra ? 'component_display_fold_option' : 'component_display_expand_option')"
+                            @click="extraToggle"
+                        />
                     </template>
                     <template v-if="isShowExtra">
                         <slot name="extra">
@@ -29,15 +29,15 @@
                         </slot>
                     </template>
                     <template v-if="isToggle && position.includes('left')">
-                        <Tooltip
-                            :content="
-                                $t(isShowExtra ? 'component_display_fold_option' : 'component_display_expand_option')
-                            "
-                        >
-                            <div class="dtool-display-toggle" @click="extraToggle">
-                                <Icon :size="10" :name="'toggle'" hover />
-                            </div>
-                        </Tooltip>
+                        <Icon
+                            interactive
+                            class="dtool-display-toggle"
+                            :size="12"
+                            name="toggle"
+                            hover
+                            :tooltip="$t(isShowExtra ? 'component_display_fold_option' : 'component_display_expand_option')"
+                            @click="extraToggle"
+                        />
                     </template>
                 </span>
             </div>
@@ -118,7 +118,7 @@ onMounted(() => {
 const extraStyle = $computed(() => {
     const css: StyleValue = {
         position: "absolute",
-        backgroundColor: `var(--el-bg-color)`,
+        backgroundColor: "var(--dtool-surface-elevated)",
     };
     switch (props.position) {
         case "bottom-left":
@@ -190,6 +190,11 @@ const isToggle = $computed(() => {
     align-items: center;
 }
 
+.dtool-display-extra-wrapper {
+    display: inline-flex;
+    border-radius: var(--dtool-radius-sm);
+}
+
 .dtool-display-toggle {
     cursor: pointer !important;
     height: 100%;
@@ -216,5 +221,29 @@ const isToggle = $computed(() => {
 .dtool-display .dtool-display-extra-hide .dtool-display-toggle {
     width: unset;
     height: unset;
+}
+
+@media (max-width: 768px) {
+    .dtool-display {
+        display: flex;
+        flex-direction: column;
+        gap: var(--dtool-space-1);
+    }
+
+    .dtool-display > .dtool-display-extra-wrapper {
+        position: static !important;
+        order: -1;
+        width: 100%;
+        max-width: 100%;
+        padding: var(--dtool-space-1);
+        overflow-x: auto;
+        border: 1px solid var(--dtool-border-subtle);
+        background: var(--dtool-surface-secondary);
+        scrollbar-width: none;
+    }
+
+    .dtool-display > .dtool-display-extra-wrapper::-webkit-scrollbar {
+        display: none;
+    }
 }
 </style>

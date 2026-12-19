@@ -51,7 +51,7 @@ const props = defineProps({
 })
 
 
-const sizeLists = {small: "3px", large: "10px", default: "5px"}
+const sizeLists = {small: "4px", large: "12px", default: "8px"}
 
 const style = $computed(() => {
     const css: StyleValue = {

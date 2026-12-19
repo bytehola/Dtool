@@ -109,5 +109,13 @@ const floatButtonText: string = $computed(() => {
 
 .dtool-textarea textarea {
     height: 100%;
+    border-radius: var(--dtool-radius-control);
+    padding: var(--dtool-space-2) var(--dtool-space-3);
+    line-height: 1.5;
+    transition: border-color var(--dtool-duration-fast) var(--dtool-ease-standard);
+}
+
+.dtool-textarea textarea:hover {
+    border-color: var(--dtool-border-strong);
 }
 </style>

@@ -86,7 +86,7 @@
                     <template v-if="storeSetting.items.proxy_enable">
                         <Input :model-value="storeSetting.items.proxy_url" :width="400" @change="(value)=>storeSetting.save('proxy_url',value)">
                             <template #append>
-                                <Icon hover name="refresh" @click="storeSetting.save('proxy_url',proxy.defaultProxyUrl)" :tooltip="$t('main_ui_reset')"/>
+                                <Icon interactive hover name="refresh" @click="storeSetting.save('proxy_url',proxy.defaultProxyUrl)" :tooltip="$t('main_ui_reset')"/>
                             </template>
                         </Input>
                         <Link type="primary" style="font-size: 12px" href="https://github.com/bytehola/Dtool/blob/main/PRIVACY">{{ $t('main_privacy_policy') }}</Link>

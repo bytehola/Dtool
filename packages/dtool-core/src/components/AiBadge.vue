@@ -35,13 +35,14 @@ const resolvedVariant = $computed(() => props.variant || (props.count === undefi
 }
 
 .dtool-ai-badge[data-variant="inline"] {
-    height: 14px;
-    padding: 0 4px;
+    height: 16px;
+    padding: 0 5px;
     border-radius: 999px;
-    background-color: rgba(0, 169, 126, 0.1);
-    color: var(--dtool-primary);
-    font-size: 10px;
-    letter-spacing: 0.04em;
+    border: 1px solid color-mix(in srgb, var(--dtool-accent) 28%, transparent);
+    background: var(--dtool-accent-soft);
+    color: var(--dtool-accent);
+    font-size: 11px;
+    letter-spacing: 0.02em;
     transform: translateY(-1px);
 }
 
@@ -50,9 +51,9 @@ const resolvedVariant = $computed(() => props.variant || (props.count === undefi
     height: 18px;
     padding: 0 6px;
     border-radius: 999px;
-    border: 1px solid rgba(0, 169, 126, 0.25);
-    background-color: rgba(0, 169, 126, 0.08);
-    color: var(--dtool-primary);
+    border: 1px solid color-mix(in srgb, var(--dtool-accent) 28%, transparent);
+    background: var(--dtool-accent-soft);
+    color: var(--dtool-accent);
     font-size: 11px;
     font-weight: 600;
 }
@@ -64,8 +65,8 @@ const resolvedVariant = $computed(() => props.variant || (props.count === undefi
 }
 
 .dtool-ai-badge[data-variant="inline"][data-size="default"] {
-    height: 15px;
-    padding: 0 5px;
-    font-size: 10px;
+    height: 17px;
+    padding: 0 6px;
+    font-size: 11px;
 }
 </style>

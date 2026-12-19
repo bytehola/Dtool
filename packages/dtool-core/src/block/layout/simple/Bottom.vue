@@ -1,119 +1,119 @@
 <template>
-    <div class="dtool-bottom">
-        <span style="font-size: 13px;font-weight: bold;cursor: pointer;" @click="openTools = !openTools">{{ $t(`main_category_common`) }}:</span>
-        <div class="dtool-bottom-tools">
-            <div
+    <footer class="dtool-simple-bottom">
+        <button type="button" class="dtool-simple-bottom-label" @click="openTools = !openTools">
+            {{ $t(`main_category_common`) }}
+        </button>
+        <div class="dtool-simple-bottom-tools">
+            <button
                 v-for="tool in tools"
-                class="dtool-bottom-tools-item"
-                :class="storeOperate.items.tool === tool.name ? `dtool-bottom-tools-item-current` : ``"
+                :key="tool.name"
+                type="button"
+                class="dtool-simple-bottom-tool"
+                :class="storeOperate.items.tool === tool.name ? 'dtool-simple-bottom-tool-current' : ''"
+                :aria-current="storeOperate.items.tool === tool.name ? 'page' : undefined"
                 @click="redirectTool(tool.name)"
             >
                 <span>{{ $t(`tool_${tool.name}`) }}</span>
-                <AiBadge v-if="toolSupportsAi(tool.name)" variant="inline" />
-            </div>
+                <AiBadge v-if="toolSupportsAi(tool.name)" variant="inline"/>
+            </button>
         </div>
-    </div>
+    </footer>
     <ExtendPage v-model="openTools">
         <Tools/>
     </ExtendPage>
 </template>
 
 <script setup lang="ts">
-import useSetting from "@/store/setting";
-import Tools from "../../Tools.vue";
-import {getTool} from "@/config";
-import useOperate from "@/store/operate";
-import AiBadge from "@/components/AiBadge.vue";
-import {toolSupportsAi} from "@/helper/ai";
+import {computed, ref} from "vue"
+import useSetting from "@/store/setting"
+import Tools from "../../Tools.vue"
+import {getTool} from "@/config"
+import useOperate from "@/store/operate"
+import AiBadge from "@/components/AiBadge.vue"
+import {toolSupportsAi} from "@/helper/ai"
 
 const storeSetting = useSetting()
 const storeOperate = useOperate()
-const openTools = $ref(false);
+const openTools = ref(false)
 
-const tools = $computed(() => {
-    return storeOperate.getSmartCommon(storeSetting.items.common).map(name => {
-        return getTool(name)
-    })
+const tools = computed(() => {
+    return storeOperate.getSmartCommon(storeSetting.items.common).map(name => getTool(name))
 })
 
 const redirectTool = (tool: string) => storeOperate.redirectTool(tool)
 </script>
 
 <style scoped>
-.dtool-bottom {
-    height: 33px;
-    box-sizing: border-box;
-    padding: 0 10px 0 5px;
+.dtool-simple-bottom {
     display: grid;
-    column-gap: 5px;
-    grid-template-columns: auto minmax(0px, 1fr);
+    min-height: 2.75rem;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    border-top: 1px var(--dtool-border-color) solid;
-    background-color: var(--dtool-block-title-bg-color);
-    overflow: hidden;
+    gap: var(--dtool-space-2);
+    padding: 0 var(--dtool-space-3);
+    border-top: 1px solid var(--dtool-border-subtle);
+    background: var(--dtool-surface-elevated);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
-.dtool-bottom-tools {
-    height: 33px;
+.dtool-simple-bottom-label {
+    border: 0;
+    background: transparent;
+    color: var(--dtool-text-secondary);
+    font-size: var(--dtool-font-footnote);
+    font-weight: 600;
 }
 
-.dtool-bottom-tools-item {
-    line-height: 33px;
-    height: 33px;
-    font-size: 13px;
+.dtool-simple-bottom-tools {
+    display: flex;
+    min-width: 0;
+    gap: var(--dtool-space-1);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.dtool-simple-bottom-tools::-webkit-scrollbar {
+    display: none;
+}
+
+.dtool-simple-bottom-tool {
     display: inline-flex;
+    min-height: 2rem;
+    flex: none;
+    width: auto;
     align-items: center;
-    gap: 6px;
-    padding: 0 5px;
-    cursor: pointer;
-    border-left: 1px var(--dtool-border-color) solid;
-    user-select: none;
+    gap: var(--dtool-space-2);
+    padding: 0 var(--dtool-space-2);
+    border: 1px solid transparent;
+    border-radius: var(--dtool-radius-sm);
+    background: transparent;
+    color: var(--dtool-text-secondary);
+    font-size: var(--dtool-font-footnote);
+    white-space: nowrap;
 }
 
-.dtool-bottom-tools-item:first-child {
-    border-left: none;
-}
-.dtool-bottom-tools-item-current{
-    color: var(--dtool-primary);
-}
-.dtool-bottom-tools-item:hover {
-    color: var(--dtool-primary);
+.dtool-simple-bottom-tool:hover {
+    background: var(--dtool-surface-hover);
+    color: var(--dtool-text-primary);
 }
 
-/* ===== 小屏适配 ===== */
-@media (max-width: 768px) {
-    .dtool-bottom {
-        height: 40px;
-        padding: 0 6px;
-    }
-    .dtool-bottom-tools {
-        height: 40px;
-        overflow-x: auto;
-        white-space: nowrap;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-    }
-    .dtool-bottom-tools::-webkit-scrollbar {
-        display: none;
-    }
-    .dtool-bottom-tools-item {
-        line-height: 40px;
-        height: 40px;
-    }
+.dtool-simple-bottom-tool-current {
+    border-color: var(--dtool-border-subtle);
+    background: var(--dtool-surface-secondary);
+    color: var(--dtool-text-primary);
 }
-@media (max-width: 480px) {
-    .dtool-bottom {
-        height: 38px;
-        padding: 0 4px;
+
+@media (max-width: 640px) {
+    .dtool-simple-bottom {
+        min-height: var(--dtool-touch-target);
+        padding: 0 var(--dtool-space-2);
     }
-    .dtool-bottom-tools {
-        height: 38px;
-    }
-    .dtool-bottom-tools-item {
-        line-height: 38px;
-        height: 38px;
-        font-size: 12px;
-        padding: 0 4px;
+
+    .dtool-simple-bottom-tool {
+        min-height: var(--dtool-touch-target);
     }
 }
 </style>
+EOF
+sed -i '' 's/^+//' packages/dtool-core/src/block/layout/simple/Bottom.vue

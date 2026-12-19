@@ -1,11 +1,15 @@
 <template>
-    <div class="dtool-content">
+    <main id="dtool-main" class="dtool-content" tabindex="-1" :aria-label="$t('main_tools_lists')">
         <div class="dtool-main-tool">
-            <Transition name="dtool-page-switch" mode="out-in">
-                <router-view v-if="is"/>
-            </Transition>
+            <router-view v-slot="{Component}">
+                <Transition name="dtool-page-switch" mode="out-in">
+                    <div v-if="is" :key="$route.path" class="dtool-page">
+                        <component :is="Component"/>
+                    </div>
+                </Transition>
+            </router-view>
         </div>
-    </div>
+    </main>
     <ExtendPage
         v-model="openSetting"
         width="720px"
@@ -28,7 +32,7 @@
 
 <script setup lang="ts">
 import {useRouter} from 'vue-router'
-import {onMounted} from 'vue'
+import {nextTick, onMounted} from 'vue'
 import {RouteMeta} from '@/types'
 import {categoryExists, getTool} from '@/config'
 import useOperate from '@/store/operate'
@@ -39,7 +43,7 @@ const operate = useOperate()
 const router = useRouter()
 let pwaUpdate = $ref(false)
 let pwaUpdater = $ref<(() => void) | null>(null)
-let is = $ref(false)
+let is = $ref(true)
 
 onMounted(() => {
     window.dispatchEvent(new Event('resize'));
@@ -72,6 +76,7 @@ router.beforeResolve((to) => {
 
 router.afterEach(() => {
     is = true
+    nextTick(() => document.querySelector<HTMLElement>("#dtool-main")?.focus({preventScroll: true}))
 })
 
 </script>
@@ -80,13 +85,19 @@ router.afterEach(() => {
     box-sizing: border-box;
     width: 100%;
     height: 100%;
-    padding: 5px;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--dtool-space-3);
     overflow: hidden;
+    background: var(--dtool-app-background);
 }
 
-.dtool-main-tool {
+.dtool-main-tool,
+.dtool-page {
     width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
 }
 
 /* 页面切换过渡：消除 is=false→true 之间的空白闪烁 */

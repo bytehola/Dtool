@@ -1,11 +1,11 @@
 <template>
     <Align class="dtool-github" gap="none">
-        <span class="dtool-github-name" @click="openUrl(`https://github.com/bytehola/Dtool`)">
+        <button type="button" class="dtool-github-name" @click="openUrl(`https://github.com/bytehola/Dtool`)">
             <Icon name="github" :size="12"/> <strong>Dtool</strong>
-        </span>
-        <span class="dtool-github-star" v-if="star > 0" @click="openUrl(`https://github.com/bytehola/Dtool`)">
+        </button>
+        <button type="button" class="dtool-github-star" v-if="star > 0" @click="openUrl(`https://github.com/bytehola/Dtool`)">
             {{ `${star}`.replace(/(\d)(?=(\d{3})+$)/g, "$1,") }}
-        </span>
+        </button>
     </Align>
 </template>
 
@@ -35,7 +35,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.dtool-github span {
+.dtool-github button {
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -44,15 +44,17 @@ onMounted(() => {
     height: 24px;
     padding: 2px 5px;
     text-decoration: none;
+    background: transparent;
+    color: var(--dtool-text-secondary);
 }
 
-.dtool-github span:hover {
+.dtool-github button:hover {
     color: var(--dtool-primary-hover);
 }
 
 .dtool-github .dtool-github-name {
     border: 1px solid var(--form-element-border-color);
-    border-radius: 3px 0 0 3px;
+    border-radius: var(--dtool-radius-sm) 0 0 var(--dtool-radius-sm);
 }
 
 .dtool-github .dtool-github-star {

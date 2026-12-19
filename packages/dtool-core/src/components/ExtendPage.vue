@@ -5,13 +5,30 @@
             <div class="dtool-drawer-backdrop" :style="backdropStyle" v-if="show" @click="close"></div>
         </Transition>
         <!-- 抽屉面板 -->
-        <Transition name="dtool-drawer">
-            <div class="dtool-drawer" :class="{'dtool-drawer-resizable': props.resizable}" :style="drawerStyle" v-if="show" v-bind="$attrs">
+        <Transition name="dtool-drawer" @after-enter="focusDrawer">
+            <div
+                class="dtool-drawer"
+                :class="{'dtool-drawer-resizable': props.resizable}"
+                :style="drawerStyle"
+                v-if="show"
+                role="dialog"
+                aria-modal="true"
+                tabindex="-1"
+                ref="drawerElement"
+                @keydown="handleDrawerKeydown"
+                v-bind="$attrs"
+            >
                 <div
                     v-if="props.resizable"
                     class="dtool-drawer-resize-handle"
                     @pointerdown="startResize"
                 ></div>
+                <div class="dtool-drawer-toolbar">
+                    <span>{{ closeText }}</span>
+                    <button type="button" class="dtool-drawer-close" :aria-label="$t('main_ui_close')" @click="close">
+                        <Icon name="close" :size="18"/>
+                    </button>
+                </div>
                 <div class="dtool-drawer-body">
                     <slot></slot>
                 </div>
@@ -27,7 +44,7 @@ export default {
 };
 </script>
 <script setup lang="ts">
-import {onMounted, onUnmounted, StyleValue, watch} from "vue";
+import {nextTick, onMounted, onUnmounted, ref, StyleValue, watch} from "vue";
 import event, {componentResizeDispatch} from "@/event";
 
 const props = defineProps({
@@ -45,7 +62,7 @@ const props = defineProps({
     },
     closeText:{
         type: String,
-        default: ''
+        default: 'Dtool'
     },
     width: {
         type: String,
@@ -70,12 +87,15 @@ const props = defineProps({
 })
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: boolean): void }>()
+const drawerElement = ref<HTMLElement | null>(null)
+const opener = ref<HTMLElement | null>(null)
+let focusObserver: MutationObserver | null = null
 
-document.addEventListener('keydown', e => {
+const handleEscape = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
         Event.dispatch('extend_page_close')
     }
-});
+}
 
 let show = $computed({
     get: () => props.modelValue,
@@ -84,8 +104,6 @@ let show = $computed({
 
 const STORAGE_PREFIX = "dtool_extend_page_width_"
 
-let top = $ref(document.querySelector<HTMLElement>('.dtool-header')?.offsetHeight || 33)
-let bottom = $ref(document.querySelector<HTMLElement>('.dtool-bottom')?.offsetHeight || 33)
 let drawerWidth = $ref(500)
 let resizing = $ref(false)
 let hasCustomWidth = $ref(false)
@@ -158,35 +176,50 @@ const syncDrawerWidth = () => {
 
 const backdropStyle = $computed(() => {
     const css: StyleValue = {
-        "top": `${top}px`,
-        "height": `calc(100vh - ${top + bottom}px)`,
+        "top": "0",
+        "height": "100dvh",
     }
     return css
 })
 
 const drawerStyle = $computed(() => {
     const css: StyleValue = {
-        "top": `${top + props.offset}px`,
-        "height": `calc(100vh - ${top + bottom + props.offset}px)`,
+        "top": "0",
+        "height": "100dvh",
         "width": props.resizable ? `${drawerWidth}px` : `min(${props.width}, 90vw)`,
     }
     return css
 })
 
-let isCurrentOpen = false;
+let opening = false;
 
-watch(() => show, (is) => {
+watch(() => show, async (is) => {
     if (is && !props.disableReplace) {
-        isCurrentOpen = true;
+        opening = true;
         event.dispatch('extend_page_close')
+        opening = false
     }
     if (is) {
+        opener.value = document.activeElement instanceof HTMLElement ? document.activeElement : null
         syncDrawerWidth()
         setTimeout(() => {
             componentResizeDispatch()
         }, 600)
+    } else {
+        focusObserver?.disconnect()
+        focusObserver = null
+        opener.value?.focus()
+        opener.value = null
     }
 }, {immediate: true})
+
+watch(drawerElement, async element => {
+    if (!show || !element) {
+        return
+    }
+    await nextTick()
+    focusDrawer()
+}, {flush: "post"})
 
 watch(() => props.width, () => {
     if (!props.resizable) {
@@ -197,17 +230,63 @@ watch(() => props.width, () => {
 
 const close = () => show = false
 
+const focusableSelector = [
+    "button:not([disabled])",
+    "[href]",
+    "input:not([disabled])",
+    "select:not([disabled])",
+    "textarea:not([disabled])",
+    "[tabindex]:not([tabindex='-1'])",
+].join(",")
+
+const focusDrawer = () => {
+    const first = drawerElement.value?.querySelector<HTMLElement>(".dtool-drawer-close")
+        ?? drawerElement.value?.querySelector<HTMLElement>(focusableSelector)
+    if (first) {
+        first.focus()
+        focusObserver?.disconnect()
+        focusObserver = null
+        return
+    }
+    if (drawerElement.value && focusObserver === null) {
+        focusObserver = new MutationObserver(() => focusDrawer())
+        focusObserver.observe(drawerElement.value, {childList: true, subtree: true})
+    }
+}
+
+const handleDrawerKeydown = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+        event.preventDefault()
+        close()
+        return
+    }
+    if (event.key !== "Tab") {
+        return
+    }
+    const focusable = [...(drawerElement.value?.querySelectorAll<HTMLElement>(focusableSelector) ?? [])]
+    if (focusable.length === 0) {
+        event.preventDefault()
+        return
+    }
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+    }
+}
+
 const closeExtendPageListener = () => {
-    if (isCurrentOpen) {
-        isCurrentOpen = false
-        return;
+    if (opening) {
+        return
     }
     close()
 }
 
 const resize = () => {
-    top = document.querySelector<HTMLElement>('.dtool-header')?.offsetHeight || 33
-    bottom = document.querySelector<HTMLElement>('.dtool-bottom')?.offsetHeight || 33
     if (props.resizable) {
         drawerWidth = clampDrawerWidth(drawerWidth || parseWidth(props.width))
     }
@@ -255,11 +334,14 @@ const startResize = (event: PointerEvent) => {
 
 onMounted(() => {
     syncDrawerWidth()
+    document.addEventListener('keydown', handleEscape)
     event.addListener('extend_page_close', closeExtendPageListener)
     event.addListener("window_height_resize", resize)
 })
 onUnmounted(() => {
     stopResize()
+    focusObserver?.disconnect()
+    document.removeEventListener('keydown', handleEscape)
     event.removeListener('extend_page_close', closeExtendPageListener)
     event.removeListener("window_height_resize", resize)
 })
@@ -271,7 +353,9 @@ onUnmounted(() => {
     position: fixed;
     left: 0;
     width: 100%;
-    background-color: rgba(0, 0, 0, 0.3);
+    background: var(--dtool-mask-color);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 998;
 }
 
@@ -281,11 +365,12 @@ onUnmounted(() => {
     box-sizing: border-box;
     right: 0;
     width: 500px;
-    background-color: var(--background-color);
-    border-left: 1px solid var(--dtool-border-color);
+    max-width: 100vw;
+    background: var(--dtool-surface);
+    border-left: 1px solid var(--dtool-border-subtle);
     overflow: hidden;
     z-index: 999;
-    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--dtool-shadow-float);
 }
 
 .dtool-drawer-resize-handle {
@@ -297,6 +382,38 @@ onUnmounted(() => {
     cursor: col-resize;
     touch-action: none;
     z-index: 2;
+}
+
+.dtool-drawer-toolbar {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    height: 3rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--dtool-space-2) 0 var(--dtool-space-4);
+    border-bottom: 1px solid var(--dtool-border-subtle);
+    background: var(--dtool-surface-secondary);
+    color: var(--dtool-text-secondary);
+    font-size: var(--dtool-font-footnote);
+}
+
+.dtool-drawer-close {
+    display: inline-flex;
+    width: var(--dtool-icon-hit-size);
+    height: var(--dtool-icon-hit-size);
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--dtool-radius-sm);
+    background: transparent;
+    color: var(--dtool-text-secondary);
+}
+
+.dtool-drawer-close:hover {
+    background: var(--dtool-surface-hover);
+    color: var(--dtool-text-primary);
 }
 
 .dtool-drawer-resize-handle::before {
@@ -318,7 +435,7 @@ onUnmounted(() => {
 /* 内容区域 */
 .dtool-drawer-body {
     width: 100%;
-    height: 100%;
+    height: calc(100% - 3rem);
     overflow-y: auto;
 }
 
@@ -336,5 +453,17 @@ onUnmounted(() => {
 }
 .dtool-drawer-enter-from, .dtool-drawer-leave-to {
     transform: translateX(100%);
+}
+
+@media (max-width: 640px) {
+    .dtool-drawer {
+        width: 100vw !important;
+        border-left: 0;
+    }
+
+    .dtool-drawer-close {
+        width: var(--dtool-touch-target);
+        height: var(--dtool-touch-target);
+    }
 }
 </style>

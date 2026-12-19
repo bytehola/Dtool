@@ -48,7 +48,7 @@
                                 <template v-else>{{ $t('websocket_tips') }}：</template>
                             </div>
                             <div class="dtool-websocket-logs-time">{{ item.time }}</div>
-                            <Icon :size="12" name="copy" :tooltip="$t(`main_ui_copy`)" hover @click="$copy(item.content)"/>
+                            <Icon interactive :size="12" name="copy" :tooltip="$t(`main_ui_copy`)" hover @click="$copy(item.content)"/>
                         </div>
                         <pre class="dtool-websocket-logs-content"><code>{{ item.content }}</code></pre>
                     </div>

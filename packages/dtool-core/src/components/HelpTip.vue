@@ -1,7 +1,7 @@
 <template>
     <Tooltip :content="text">
         <slot>
-            <Icon @click="click" hover :name="icon" :size="iconSize"/>
+            <Icon interactive @click="click" hover :name="icon" :size="iconSize" :aria-label="text"/>
         </slot>
     </Tooltip>
 </template>

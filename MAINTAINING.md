@@ -8,11 +8,11 @@
 - 基线提交：`b4b50e0aaa09de6b5d3b29f38844f8c1ec905412`
 - 原始项目：<https://github.com/baiy/Ctool>
 - 本地维护分支：`main`
-- 当前远端仓库：<https://github.com/bytehola/Dtool>（私有）
+- 当前远端仓库：<https://github.com/bytehola/Dtool>
 - 本地 `upstream` 远程：`nidhogg1024/Ctool`
 - 当前开发版本：`2.14.0`
 
-> 当前 GitHub 账户计划不支持私有仓库启用 Pages。构建工作流会更新 `gh-pages` 分支，但线上 Pages 需要将仓库设为公开或改用其他静态托管服务。
+> 线上 Pages 和 Release 自动构建依赖 GitHub Actions。Actions 不可用时，发布包需要在本地构建并手工发布。
 
 ## 开发约定
 

@@ -30,6 +30,12 @@
 - 修复 RouterView 直接位于 Transition 内产生的 Vue Router 运行时警告。
 - 修复资源加载错误被误当作 JavaScript 异常处理的问题。
 
+### 在线部署
+
+- Web 版本正式部署到 <https://dctool.bytehola.com/>。
+- Cloudflare 部署脚本自动写入 `package.json` 中的稳定版本，并绑定 `dctool.bytehola.com` 自定义域名。
+- 部署前支持 `pnpm run deploy:cloudflare:check` 执行构建与 dry-run 校验。
+
 ### 验证
 
 - 37 个测试文件、414 个测试全部通过。

@@ -14,6 +14,13 @@
 
 > 线上 Pages 和 Release 自动构建依赖 GitHub Actions。Actions 不可用时，发布包需要在本地构建并手工发布。
 
+## Cloudflare 部署
+
+- 生产域名：<https://dctool.bytehola.com/>
+- 部署检查：`pnpm run deploy:cloudflare:check`
+- 正式部署：`pnpm run deploy:cloudflare`
+- 凭据通过 `CLOUDFLARE_EMAIL` 和 `CLOUDFLARE_API_KEY` 环境变量提供，禁止写入仓库。
+
 ## 开发约定
 
 - 涉及 uTools 行为时，先查阅 `docs/utools-reference/current-site/`。

@@ -1,7 +1,7 @@
 import { defineConfig } from "cf/config";
 
 export default defineConfig({
-    accountId: "e40748de5807c8858fb98e5c95e1a3cc",
+    accountId: "49eb579897af66850798892dffa2b85f",
     worker: {
         name: "dtool",
         compatibilityDate: "2026-10-22",

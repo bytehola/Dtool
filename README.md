@@ -10,6 +10,8 @@ Dtool 是 [baiy/Ctool](https://github.com/baiy/Ctool) 的独立维护版本，�
 
 当前源码包含 `62` 个工具、`90` 个功能入口和 `7` 个工具分类，其中 `14` 个功能接入了 AI 能力。
 
+在线使用：<https://dctool.bytehola.com/>
+
 ## 核心能力
 
 - **多端统一**：共享核心、配置和工具实现，分别适配 Chrome、Edge、Firefox、uTools、ZTools、Web 与 Tauri。

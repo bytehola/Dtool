@@ -1,5 +1,5 @@
 <template>
-    <div class="dtool-search" :style="searchStyle">
+    <div ref="root" class="dtool-search" :style="searchStyle">
         <Input
             size="small"
             width="100%"

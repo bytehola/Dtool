@@ -2283,12 +2283,6 @@
 				"main_history_null": {
 					"message": "暂无历史记录"
 				},
-				"main_sidebar_expand": {
-					"message": "显示侧边栏"
-				},
-				"main_sidebar_collapse": {
-					"message": "隐藏侧边栏"
-				},
 				"main_search_tool": {
 					"message": "搜索"
 				},
@@ -6399,12 +6393,6 @@
 				},
 				"main_history_null": {
 					"message": "History not found"
-				},
-				"main_sidebar_expand": {
-					"message": "Expand Sidebar"
-				},
-				"main_sidebar_collapse": {
-					"message": "Collapse Sidebar"
 				},
 				"main_search_tool": {
 					"message": "Search"

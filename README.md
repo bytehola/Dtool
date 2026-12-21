@@ -12,8 +12,6 @@ Dtool 是 [baiy/Ctool](https://github.com/baiy/Ctool) 的独立维护版本，�
 
 在线使用：<https://dtool.bytehola.com/>
 
-兼容入口：<https://dctool.bytehola.com/>
-
 ## 核心能力
 
 - **经典界面**：恢复 v2.13.0 的分类、工具、功能标签与紧凑布局，同时保留当前 AI 和多端能力。

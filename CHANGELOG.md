@@ -21,7 +21,7 @@
 - search/all 模式会根据当前版本重新生成默认动态功能，清除旧版泛化关键词；custom 模式继续保留用户配置。
 - 顶部导航字号调整为 `13px`，底部导航图标、文字和高度缩小。
 - IP 网络计算器支持纵向滚动，网络信息可完整显示。
-- 生产主域名更新为 <https://dtool.bytehola.com/>，并保留 <https://dctool.bytehola.com/> 兼容入口。
+- 生产域名更新为 <https://dtool.bytehola.com/>。
 
 ### 兼容与验证
 

@@ -4,6 +4,7 @@ import {
     buildAllFeatureItems,
     buildContentTriggerFeatures,
     buildLegacyDynamicFeatures,
+    getFeatureKeywords,
     legacyMainFeature,
     releaseFeatures,
     runtime,
@@ -179,6 +180,40 @@ describe("uTools keyword defaults", () => {
         expect(utools.setFeature).toHaveBeenCalledTimes(allToolFeatures.length + contentTriggerCount - 1);
     });
 
+    it.each(["search", "all"] as const)("rebuilds fresh default commands in %s mode", (mode) => {
+        const expectedFeature = buildLegacyDynamicFeatures(translate)[0];
+        const existingFeature: DynamicFeature = {
+            ...expectedFeature,
+            cmds: ["stale-generic-keyword", "dtool-stale-keyword"],
+        };
+        const { features } = createUtoolsEnvironment([existingFeature]);
+        const { initializer } = createInitializer(mode);
+
+        runtime.initialize(initializer as any);
+
+        const freshCommands = features.get(existingFeature.code)?.cmds;
+        expect(freshCommands).toEqual(expectedFeature.cmds);
+        expect(getFeatureKeywords(freshCommands)).not.toContain("stale-generic-keyword");
+        expect(getFeatureKeywords(freshCommands)).not.toContain("dtool-stale-keyword");
+    });
+
+    it("replaces old generated keywords when no configuration mode was stored", () => {
+        const existingFeature: DynamicFeature = {
+            ...buildLegacyDynamicFeatures(translate)[0],
+            cmds: ["stale-generic-keyword", "dtool-stale-keyword"],
+        };
+        const { features } = createUtoolsEnvironment([existingFeature]);
+        const { initializer, storage } = createInitializer(null);
+
+        runtime.initialize(initializer as any);
+
+        expect(features.size).toBe(allToolFeatures.length);
+        expect(getFeatureKeywords(features.get(existingFeature.code)?.cmds)).not.toContain("stale-generic-keyword");
+        expect(getFeatureKeywords(features.get(existingFeature.code)?.cmds)).not.toContain("dtool-stale-keyword");
+        expect(storage.setNoVersion)
+            .toHaveBeenCalledWith(featureConfigurationModeKey, "search", 0);
+    });
+
     it("keeps explicit custom configurations untouched on startup", () => {
         const existingFeature = buildLegacyDynamicFeatures(translate)[0];
         const { features, utools } = createUtoolsEnvironment([existingFeature]);
@@ -203,17 +238,17 @@ describe("uTools keyword defaults", () => {
         }
     });
 
-    it("keeps every generated feature within the uTools five-command limit", () => {
+    it("builds non-empty default search terms for every generated feature", () => {
         const featureItems = buildAllFeatureItems(translate);
 
         expect(featureItems).toHaveLength(allToolFeatures.length);
-        expect(featureItems.every(item => item.cmds.length > 0 && item.cmds.length <= 5)).toBe(true);
+        expect(featureItems.every(item => item.cmds.length > 0)).toBe(true);
     });
 
     it("adds an exact keyword match for search terms beyond the five string commands", () => {
-        const keywordTranslate = (key: string) => key.endsWith("_keywords")
+        const keywordTranslate = (key: string) => key === "tool_hash_hash_keywords"
             ? "md5,sha1,sha256,sha512,sm3"
-            : translate(key);
+            : key.endsWith("_keywords") ? "" : translate(key);
         const hashFeature = buildLegacyDynamicFeatures(keywordTranslate)
             .find(feature => feature.code === "dtool-hash-hash-customize");
         const keywordMatch = (hashFeature?.cmds as {type: string, match?: string}[])
@@ -224,9 +259,9 @@ describe("uTools keyword defaults", () => {
     });
 
     it("returns generated matching keywords to the keyword configuration UI", () => {
-        const keywordTranslate = (key: string) => key.endsWith("_keywords")
+        const keywordTranslate = (key: string) => key === "tool_hash_hash_keywords"
             ? "md5,sha1,sha256,sha512,sm3"
-            : translate(key);
+            : key.endsWith("_keywords") ? "" : translate(key);
         const hashFeature = buildLegacyDynamicFeatures(keywordTranslate)
             .find(feature => feature.code === "dtool-hash-hash-customize");
         createUtoolsEnvironment([hashFeature!]);
@@ -235,19 +270,21 @@ describe("uTools keyword defaults", () => {
         runtime.initialize(initializer as any);
 
         const keywords = runtime.getFeatures().get(getTool("hash").getFeature("hash"));
-        expect(keywords).toEqual(expect.arrayContaining(["sha512", "sm3", "dtool-hash"]));
+        expect(keywords).toEqual(expect.arrayContaining(["sha512", "sm3"]));
+        expect(keywords).not.toContain("dtool-hash");
     });
 
-    it("escapes slashes in keyword match expressions", () => {
-        const keywordTranslate = (key: string) => key.endsWith("_keywords")
+    it("normalizes forbidden characters in keyword match expressions", () => {
+        const keywordTranslate = (key: string) => key === "tool_arm_hexToArm_keywords"
             ? "a,b,c,d,e,ARM/HEX"
-            : translate(key);
+            : key.endsWith("_keywords") ? "" : translate(key);
         const armFeature = buildLegacyDynamicFeatures(keywordTranslate)
             .find(feature => feature.code === "dtool-arm-hexToArm-customize");
         const keywordMatch = (armFeature?.cmds as {type: string, match?: string}[])
             .find(command => command.type === "regex");
 
-        expect(keywordMatch?.match).toContain("arm\\/hex");
+        expect(keywordMatch?.match).toContain("arm hex");
+        expect(keywordMatch?.match).not.toContain("arm\\/hex");
     });
 
     it("preserves a minimal configuration across later launches", () => {

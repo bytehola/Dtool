@@ -27,13 +27,10 @@ export type UtoolsFeatureSnapshot = {
 
 export type Translate = (key: string) => string;
 
-type CustomizeFeatureOptions = {
-    includeGeneratedKeywords?: boolean;
-};
-
 const MAX_FUNCTION_COMMANDS = 5;
 const EXACT_KEYWORD_PATTERN_PREFIX = "/^(?:";
 const EXACT_KEYWORD_PATTERN_SUFFIX = ")$/i";
+const TECHNICAL_KEYWORD_PATTERN = /^(?=.*\d)[a-z0-9]+$/;
 
 export const primaryFeature: UtoolsFeature = {
     code: "dtool",
@@ -97,41 +94,78 @@ const escapeRegExp = (value: string): string => {
         .replaceAll("/", "\\/");
 };
 
-const buildFeatureSearchTerms = (feature: FeatureInterface, translate: Translate): string[] => {
+type FeatureSearchCandidates = {
+    feature: FeatureInterface,
+    qualifiedTerms: string[],
+    unqualifiedTerms: string[],
+};
+
+const buildFeatureSearchCandidates = (
+    feature: FeatureInterface,
+    translate: Translate,
+): FeatureSearchCandidates => {
     const featureExplanation = getFeatureExplanation(feature, translate);
+    const localizedTool = translate(`tool_${feature.tool.name}`);
     const localizedFeature = translate(`tool_${feature.tool.name}_${feature.name}`);
     const keywordCommands = translate(`tool_${feature.tool.name}_${feature.name}_keywords`)
         .split(",");
-
-    return normalizeSearchTerms([
+    const qualifiedTerms = normalizeCommands([
         featureExplanation,
         feature.tool.name,
+        localizedTool,
+        ...(feature.tool.isSimple()
+            ? []
+            : [
+                `${localizedTool}${localizedFeature}`,
+                `${feature.tool.name}${feature.name}`,
+            ]),
+    ]);
+    const qualifiedTermSet = new Set(qualifiedTerms);
+    const unqualifiedTerms = normalizeCommands([
         feature.name,
         localizedFeature,
         ...keywordCommands,
-        translate(`tool_${feature.tool.name}`),
-        feature.tool.isSimple() ? `dtool-${feature.tool.name}` : `dtool-${feature.tool.name}-${feature.name}`,
-    ]);
-};
+    ]).filter(term => !qualifiedTermSet.has(term));
 
-export const buildFeatureCommands = (feature: FeatureInterface, translate: Translate): string[] => {
-    // uTools 当前最多使用每个功能的前 5 个字符串指令。先放功能名称，再补充实际搜索词。
-    return normalizeSearchTerms(
-        buildFeatureSearchTerms(feature, translate).map(toCommandName),
-    ).slice(0, MAX_FUNCTION_COMMANDS);
+    return {feature, qualifiedTerms, unqualifiedTerms};
 };
 
 export const buildAllFeatureItems = (translate: Translate): FeatureItem[] => {
-    const features: FeatureItem[] = [];
+    const candidates: FeatureSearchCandidates[] = [];
     tools.forEach(tool => {
         tool.features.forEach(feature => {
-            features.push({
-                feature,
-                cmds: buildFeatureCommands(feature, translate),
-            });
+            candidates.push(buildFeatureSearchCandidates(feature, translate));
         });
     });
-    return features;
+
+    const termOwners = new Map<string, Set<FeatureInterface>>();
+    candidates.forEach(candidate => {
+        [...candidate.qualifiedTerms, ...candidate.unqualifiedTerms].forEach(term => {
+            const owners = termOwners.get(term) ?? new Set<FeatureInterface>();
+            owners.add(candidate.feature);
+            termOwners.set(term, owners);
+        });
+    });
+    // 算法名等技术标识会关联到多个功能，保留给首个 feature，避免 Hash 的 sha512、sm3 等精确词消失。
+    const canonicalTechnicalTermOwners = new Map<string, FeatureInterface>();
+    candidates.forEach(candidate => {
+        candidate.unqualifiedTerms.forEach(term => {
+            if (TECHNICAL_KEYWORD_PATTERN.test(term) && !canonicalTechnicalTermOwners.has(term)) {
+                canonicalTechnicalTermOwners.set(term, candidate.feature);
+            }
+        });
+    });
+
+    return candidates.map(candidate => ({
+        feature: candidate.feature,
+        cmds: normalizeCommands([
+            ...candidate.qualifiedTerms,
+            ...candidate.unqualifiedTerms.filter(term => {
+                return termOwners.get(term)?.size === 1
+                    || canonicalTechnicalTermOwners.get(term) === candidate.feature;
+            }),
+        ]),
+    }));
 };
 
 export const buildContentTriggerFeatures = (translate: Translate): UtoolsFeature[] => {
@@ -185,24 +219,13 @@ export const isContentTriggerFeatureCode = (code: string): boolean => {
 export const toCustomizeFeature = (
     { feature, cmds }: FeatureItem,
     translate: Translate,
-    { includeGeneratedKeywords = true }: CustomizeFeatureOptions = {},
 ): UtoolsFeature => {
-    const stringCommands = normalizeCommands(cmds).slice(0, MAX_FUNCTION_COMMANDS);
+    const normalizedCommands = normalizeCommands(cmds);
+    // uTools 只接收前 5 个功能指令，后续唯一词统一进入精确匹配指令。
+    const stringCommands = normalizedCommands.slice(0, MAX_FUNCTION_COMMANDS);
     const stringCommandSet = new Set(stringCommands);
-    const searchTermSources = includeGeneratedKeywords
-        ? [...cmds, ...buildFeatureSearchTerms(feature, translate)]
-        : cmds;
-    const extraSearchTerms = normalizeSearchTerms(
-        searchTermSources.flatMap(term => {
-            const normalizedTerm = toCommandName(term);
-            if (normalizedTerm === "") {
-                return [];
-            }
-            return normalizedTerm === term
-                ? [normalizedTerm]
-                : [normalizedTerm, term];
-        }),
-    ).filter(term => !stringCommandSet.has(term));
+    const extraSearchTerms = normalizedCommands
+        .filter(term => !stringCommandSet.has(term));
     const explanation = getFeatureExplanation(feature, translate);
 
     return {

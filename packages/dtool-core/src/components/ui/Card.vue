@@ -73,7 +73,7 @@ const style = $computed(() => {
 }
 
 .dtool-card-title, .dtool-card-extra {
-    font-size: .875rem;
+    font-size: var(--dtool-font-body);
 }
 
 .dtool-card-body {

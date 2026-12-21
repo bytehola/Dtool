@@ -187,7 +187,7 @@ watch(() => {
 }
 
 .dtool-header-category {
-    font-size: 13px;
+    font-size: var(--dtool-font-navigation);
     display: inline-flex;
     height: 100%;
     align-items: center;
@@ -211,7 +211,7 @@ watch(() => {
 
 .dtool-header-tool {
     cursor: pointer;
-    font-size: 14px;
+    font-size: var(--dtool-font-navigation);
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -235,7 +235,7 @@ watch(() => {
 
 .dtool-header-bottom {
     box-sizing: border-box;
-    font-size: 14px;
+    font-size: var(--dtool-font-navigation);
     padding: 0 10px;
     height: 26px;
     border-bottom: solid 1px var(--dtool-border-color);
@@ -275,7 +275,7 @@ watch(() => {
 
     .dtool-header-category {
         padding: 0 0.6rem;
-        font-size: 13px;
+        font-size: var(--dtool-font-navigation);
         flex-shrink: 0;
     }
 
@@ -293,7 +293,7 @@ watch(() => {
     }
 
     .dtool-header-tool {
-        font-size: 13px;
+        font-size: var(--dtool-font-navigation);
         padding: 2px 0;
     }
 
@@ -312,7 +312,7 @@ watch(() => {
 
     .dtool-header-feature {
         padding: 0 0.7rem;
-        font-size: 13px;
+        font-size: var(--dtool-font-navigation);
         flex-shrink: 0;
     }
 }
@@ -326,7 +326,7 @@ watch(() => {
 
     .dtool-header-category {
         padding: 0 0.45rem;
-        font-size: 12px;
+        font-size: var(--dtool-font-navigation);
     }
 
     .dtool-header-middle {
@@ -336,12 +336,12 @@ watch(() => {
     }
 
     .dtool-header-tool {
-        font-size: 12px;
+        font-size: var(--dtool-font-navigation);
     }
 
     .dtool-header-feature {
         padding: 0 0.5rem;
-        font-size: 12px;
+        font-size: var(--dtool-font-navigation);
     }
 }
 

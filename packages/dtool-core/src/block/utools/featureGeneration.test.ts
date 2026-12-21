@@ -97,10 +97,54 @@ describe("utools feature generation", () => {
         }
     });
 
-    it("returns no duplicate display labels for the json keyword", () => {
+    it.each(localeCodes)("keeps internal feature codes out of %s search commands", (localeCode) => {
+        const localizedFeatures = buildLegacyDynamicFeatures(createTranslate(localeCode));
+
+        for (const feature of localizedFeatures) {
+            const keywords = getFeatureKeywords(feature.cmds);
+            expect(keywords.some(keyword => keyword.startsWith("dtool-")), feature.code).toBe(false);
+        }
+    });
+
+    it("keeps Dtool on the release main entry", () => {
+        const matches = features.filter(feature => matchesKeyword(feature.cmds as DynamicCommand[], "Dtool"));
+        expect(matches).toEqual([]);
+    });
+
+    it("limits json to the JSON feature", () => {
         const matches = features.filter(feature => matchesKeyword(feature.cmds as DynamicCommand[], "json"));
-        expect(matches.some(feature => feature.code === "dtool-json-json-customize")).toBe(true);
-        expect(new Set(matches.map(feature => feature.description)).size).toBe(matches.length);
+        expect(matches.map(feature => feature.code)).toEqual(["dtool-json-json-customize"]);
+    });
+
+    it.each([
+        ["AES加密", "dtool-aes-encrypt-customize"],
+        ["AES解密", "dtool-aes-decrypt-customize"],
+        ["Base64编码", "dtool-base64-encoder-customize"],
+    ])("matches the complete feature name %s", (keyword, expectedCode) => {
+        const matches = features.filter(feature => matchesKeyword(feature.cmds as DynamicCommand[], keyword));
+        expect(matches.map(feature => feature.code)).toEqual([expectedCode]);
+    });
+
+    it("removes shared generic feature words from commands and matchers", () => {
+        for (const sharedKeyword of ["编码", "encrypt", "decrypt"]) {
+            for (const feature of features) {
+                expect(getFeatureKeywords(feature.cmds), feature.code).not.toContain(sharedKeyword);
+            }
+        }
+    });
+
+    it("keeps unique hash extension keywords in the exact regex matcher", () => {
+        const hashFeature = features
+            .find(feature => feature.code === "dtool-hash-hash-customize");
+        const matcher = parseKeywordMatcher(hashFeature!.cmds as DynamicCommand[]);
+
+        expect(matcher).not.toBeNull();
+        expect(matcher!.test("sha512")).toBe(true);
+        expect(matcher!.test("sm3")).toBe(true);
+        expect(features.filter(feature => matchesKeyword(feature.cmds as DynamicCommand[], "sha512"))
+            .map(feature => feature.code)).toEqual(["dtool-hash-hash-customize"]);
+        expect(features.filter(feature => matchesKeyword(feature.cmds as DynamicCommand[], "sm3"))
+            .map(feature => feature.code)).toEqual(["dtool-hash-hash-customize"]);
     });
 
     it.each(localeCodes)("uses uTools-compatible command names and labels in %s", (localeCode) => {
@@ -120,69 +164,16 @@ describe("utools feature generation", () => {
         }
     });
 
-    it.each(localeCodes)("matches every declared %s keyword", (localeCode) => {
-        const localizedFeatures = buildLegacyDynamicFeatures(createTranslate(localeCode));
+    it("returns only active default keywords to the keyword editor", () => {
+        const localizedFeatures = buildLegacyDynamicFeatures(createTranslate("zh_CN"));
         const featureMap = new Map(localizedFeatures.map(feature => [feature.code, feature]));
-        const currentLocale = localeDetail(localeCode);
+        const jsonKeywords = getFeatureKeywords(featureMap.get("dtool-json-json-customize")!.cmds);
+        const serializeKeywords = getFeatureKeywords(featureMap.get("dtool-serialize-serialize-customize")!.cmds);
+        const configConvertKeywords = getFeatureKeywords(featureMap.get("dtool-configConvert-configConvert-customize")!.cmds);
 
-        for (const keywordItem of toolKeywords) {
-            const toolKey = `tool_${keywordItem.name}`;
-            const featureKey = `tool_${keywordItem.name}_${keywordItem.feature}`;
-            const keywordKey = `${featureKey}_keywords`;
-            const expectedKeywords = [
-                keywordItem.name,
-                keywordItem.feature,
-                currentLocale[toolKey]?.message,
-                currentLocale[featureKey]?.message,
-                ...(currentLocale[keywordKey]?.message ?? "").split(","),
-            ].filter((keyword): keyword is string => Boolean(keyword?.trim()));
-
-            const feature = featureMap.get(`dtool-${keywordItem.name}-${keywordItem.feature}-customize`);
-            expect(feature, `missing feature ${keywordItem.name}-${keywordItem.feature}`).toBeDefined();
-
-            const commands = feature!.cmds as DynamicCommand[];
-            const stringCommands = new Set(commands
-                .filter((command): command is string => typeof command === "string")
-                .map(command => command.toLowerCase()));
-            const matcher = parseKeywordMatcher(commands);
-
-            for (const keyword of expectedKeywords) {
-                const normalizedKeyword = keyword.trim().toLowerCase();
-                expect(
-                    stringCommands.has(normalizedKeyword) || matcher?.test(normalizedKeyword),
-                    `keyword not matched for ${localeCode}: ${keywordItem.name}-${keywordItem.feature} -> ${keyword}`,
-                ).toBe(true);
-            }
-        }
-    });
-
-    it.each(localeCodes)("exposes every generated %s keyword to the keyword editor", (localeCode) => {
-        const localizedFeatures = buildLegacyDynamicFeatures(createTranslate(localeCode));
-        const featureMap = new Map(localizedFeatures.map(feature => [feature.code, feature]));
-        const currentLocale = localeDetail(localeCode);
-
-        for (const keywordItem of toolKeywords) {
-            const toolKey = `tool_${keywordItem.name}`;
-            const featureKey = `tool_${keywordItem.name}_${keywordItem.feature}`;
-            const keywordKey = `${featureKey}_keywords`;
-            const expectedKeywords = [
-                keywordItem.name,
-                keywordItem.feature,
-                currentLocale[toolKey]?.message,
-                currentLocale[featureKey]?.message,
-                ...(currentLocale[keywordKey]?.message ?? "").split(","),
-            ].filter((keyword): keyword is string => Boolean(keyword?.trim()));
-
-            const feature = featureMap.get(`dtool-${keywordItem.name}-${keywordItem.feature}-customize`);
-            expect(feature).toBeDefined();
-
-            const editableKeywords = new Set(getFeatureKeywords(feature!.cmds));
-            for (const keyword of expectedKeywords) {
-                expect(
-                    editableKeywords.has(keyword.trim().toLowerCase()),
-                    `keyword missing from editor for ${localeCode}: ${keywordItem.name}-${keywordItem.feature} -> ${keyword}`,
-                ).toBe(true);
-            }
-        }
+        expect(jsonKeywords).toContain("json");
+        expect(serializeKeywords).not.toContain("json");
+        expect(configConvertKeywords).not.toContain("json");
+        expect(jsonKeywords.some(keyword => keyword.startsWith("dtool-"))).toBe(false);
     });
 });

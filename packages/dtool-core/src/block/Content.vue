@@ -96,6 +96,11 @@ router.afterEach(() => {
     min-height: 0;
 }
 
+.dtool-main-tool {
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
 .dtool-page-switch-enter-active {
     transition: opacity 0.15s ease-out;
 }

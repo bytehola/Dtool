@@ -30,4 +30,10 @@ describe("frontend structure contracts", () => {
         expect(source).not.toContain("api.github.com")
         expect(source).not.toContain("axios")
     })
+
+    it("allows long tool pages to scroll vertically", () => {
+        const source = readSource("./block/Content.vue")
+        expect(source).toContain(".dtool-main-tool {")
+        expect(source).toContain("overflow-y: auto;")
+    })
 })

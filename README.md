@@ -10,14 +10,16 @@ Dtool 是 [baiy/Ctool](https://github.com/baiy/Ctool) 的独立维护版本，�
 
 当前源码包含 `62` 个工具、`90` 个功能入口和 `7` 个工具分类，其中 `14` 个功能接入了 AI 能力。
 
-在线使用：<https://dctool.bytehola.com/>
+在线使用：<https://dtool.bytehola.com/>
+
+兼容入口：<https://dctool.bytehola.com/>
 
 ## 核心能力
 
 - **经典界面**：恢复 v2.13.0 的分类、工具、功能标签与紧凑布局，同时保留当前 AI 和多端能力。
 - **多端统一**：共享核心、配置和工具实现，分别适配 Chrome、Edge、Firefox、uTools、ZTools、Web 与 Tauri。
 - **开发工具齐全**：覆盖加解密、编解码、JSON、文本处理、网络调试、时间日期、生成器等常用场景。
-- **uTools 深度适配**：支持动态功能、完整关键词、自定义关键词、内容识别和冷启动路由。
+- **uTools 深度适配**：默认关键词按全局归属去重，保留具体功能名称与唯一扩展词，同时支持自定义关键词、内容识别和冷启动路由。
 - **AI 开发助手**：支持 Copilot、Regex Test Lab、Shell 命令助手，以及代码、SQL、JSON、Cron、堆栈等 AI 辅助功能。
 - **可访问性设计**：包含亮色/暗色主题、键盘导航、焦点管理、触控目标、减少动效和响应式布局。
 - **本地优先**：AI 配置保存在当前宿主本地存储；Ollama 和 OpenAI 兼容接口由用户自行配置。
@@ -97,6 +99,12 @@ pnpm run build
 ```
 
 静态文件位于 `packages/dtool-core/dist/`，可部署到静态站点或 Cloudflare Workers。
+
+部署当前主域名：
+
+```bash
+CLOUDFLARE_DOMAIN=dtool.bytehola.com pnpm run deploy:cloudflare
+```
 
 ### Tauri
 

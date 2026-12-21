@@ -19,13 +19,13 @@ const props = defineProps({
 
 <style scoped>
 .dtool-notice {
-    height: 32px;
+    height: 28px;
     overflow: hidden;
 }
 
 .dtool-notice-list-item {
-    height: 32px;
-    font-size: 14px;
+    height: 28px;
+    font-size: var(--dtool-font-footnote);
     display: flex;
     align-items: center;
     column-gap: 5px;

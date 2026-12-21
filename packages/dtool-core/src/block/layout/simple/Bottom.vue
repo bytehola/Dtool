@@ -1,6 +1,6 @@
 <template>
     <div class="dtool-bottom">
-        <span style="font-size: 13px;font-weight: bold;cursor: pointer;" @click="openTools = !openTools">{{ $t(`main_category_common`) }}:</span>
+        <span style="font-size: var(--dtool-font-caption);font-weight: bold;cursor: pointer;" @click="openTools = !openTools">{{ $t(`main_category_common`) }}:</span>
         <div ref="toolContainer" class="dtool-bottom-tools" @wheel="scrollToolList">
             <div
                 v-for="tool in tools"
@@ -54,7 +54,7 @@ const scrollToolList = (event: WheelEvent) => {
 
 <style scoped>
 .dtool-bottom {
-    height: 33px;
+    height: 28px;
     box-sizing: border-box;
     padding: 0 10px 0 5px;
     display: grid;
@@ -67,7 +67,7 @@ const scrollToolList = (event: WheelEvent) => {
 }
 
 .dtool-bottom-tools {
-    height: 33px;
+    height: 28px;
     overflow-x: auto;
     white-space: nowrap;
     scrollbar-width: none;
@@ -78,13 +78,13 @@ const scrollToolList = (event: WheelEvent) => {
 }
 
 .dtool-bottom-tools-item {
-    line-height: 33px;
-    height: 33px;
-    font-size: 13px;
+    line-height: 28px;
+    height: 28px;
+    font-size: var(--dtool-font-caption);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 0 5px;
+    gap: 5px;
+    padding: 0 4px;
     cursor: pointer;
     border-left: 1px var(--dtool-border-color) solid;
     user-select: none;
@@ -103,11 +103,11 @@ const scrollToolList = (event: WheelEvent) => {
 /* ===== 小屏适配 ===== */
 @media (max-width: 768px) {
     .dtool-bottom {
-        height: 40px;
+        height: 32px;
         padding: 0 6px;
     }
     .dtool-bottom-tools {
-        height: 40px;
+        height: 32px;
         overflow-x: auto;
         white-space: nowrap;
         scrollbar-width: none;
@@ -117,23 +117,23 @@ const scrollToolList = (event: WheelEvent) => {
         display: none;
     }
     .dtool-bottom-tools-item {
-        line-height: 40px;
-        height: 40px;
+        line-height: 32px;
+        height: 32px;
     }
 }
 @media (max-width: 480px) {
     .dtool-bottom {
-        height: 38px;
+        height: 30px;
         padding: 0 4px;
     }
     .dtool-bottom-tools {
-        height: 38px;
+        height: 30px;
     }
     .dtool-bottom-tools-item {
-        line-height: 38px;
-        height: 38px;
-        font-size: 12px;
-        padding: 0 4px;
+        line-height: 30px;
+        height: 30px;
+        font-size: var(--dtool-font-caption);
+        padding: 0 3px;
     }
 }
 </style>

@@ -23,7 +23,7 @@ import {openUrl} from "@/helper/helper"
     border-radius: var(--border-radius);
     background: transparent;
     color: var(--dtool-color-secondary);
-    font-size: 12px;
+    font-size: var(--dtool-font-navigation);
 }
 
 .dtool-github button:hover {

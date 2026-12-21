@@ -205,6 +205,7 @@ onUnmounted(() => {
     background-color: var(--dropdown-background-color);
     box-shadow: var(--card-box-shadow);
     color: var(--dropdown-color);
+    font-size: var(--dtool-font-footnote);
     list-style: none;
     white-space: nowrap;
 }
@@ -238,7 +239,6 @@ onUnmounted(() => {
 @media (max-width: 768px) {
     .dtool-search-block {
         width: 180px;
-        font-size: 0.8rem;
     }
 
     .dtool-search-block li {
@@ -251,7 +251,6 @@ onUnmounted(() => {
 @media (max-width: 480px) {
     .dtool-search-block {
         width: 160px;
-        font-size: 0.75rem;
     }
 }
 </style>

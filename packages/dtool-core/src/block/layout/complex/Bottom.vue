@@ -4,20 +4,20 @@
             <Notice />
         </div>
         <Align class="dtool-bottom-right" :gap="'large'">
-            <Icon interactive hover :size="18" name="clear" @click="event.dispatch('content_clear')" :tooltip="$t('main_content_clear')"/>
+            <Icon interactive hover :size="16" name="clear" @click="event.dispatch('content_clear')" :tooltip="$t('main_content_clear')"/>
             <span style="display: inline-flex;" :class="!storeSetting.items.history_icon_badge_hidden && historyExist ? `dtool-bottom-exist-history` : ''">
-                <Icon :size="18" interactive hover name="history" @click="openHistory = !openHistory" :tooltip="`${$t(`tool_${storeOperate.items.tool}`) } -${ $t('main_history')}`"/>
+                <Icon :size="16" interactive hover name="history" @click="openHistory = !openHistory" :tooltip="`${$t(`tool_${storeOperate.items.tool}`) } -${ $t('main_history')}`"/>
             </span>
-            <Icon interactive hover :size="18" name="setting" @click="event.dispatch('open_setting')" :tooltip="$t('main_ui_setting')"/>
+            <Icon interactive hover :size="16" name="setting" @click="event.dispatch('open_setting')" :tooltip="$t('main_ui_setting')"/>
             <Icon
-                :size="18"
+                :size="16"
                 v-if="platform.isChromium() || platform.isFirefox() || platform.isWeb()"
                 interactive hover
                 name="full"
                 :tooltip="$t('main_ui_open_full')"
                 @click="openUrl()"
             />
-            <Icon v-if="platform.isDesktop()" :size="18" interactive hover name="devtools" :tooltip="$t('main_ui_open_devtools')" @click="platform.runtime.call('toggleDevTools')"/>
+            <Icon v-if="platform.isDesktop()" :size="16" interactive hover name="devtools" :tooltip="$t('main_ui_open_devtools')" @click="platform.runtime.call('toggleDevTools')"/>
         </Align>
     </div>
     <ExtendPage v-model="openHistory">
@@ -57,7 +57,7 @@ onUnmounted(() => {
 
 <style scoped>
 .dtool-bottom {
-    height: 33px;
+    height: 28px;
     box-sizing: border-box;
     padding: 0 10px 0 5px;
     display: grid;
@@ -72,6 +72,12 @@ onUnmounted(() => {
 .dtool-bottom-exist-history {
     position: relative;
 }
+
+.dtool-bottom-right :deep(.dtool-icon-control svg) {
+    width: var(--font-size);
+    height: var(--font-size);
+}
+
 .dtool-bottom-middle{
     display: inline-flex;
     justify-content: center;
@@ -92,13 +98,13 @@ onUnmounted(() => {
 /* ===== 小屏适配 ===== */
 @media (max-width: 768px) {
     .dtool-bottom {
-        height: 40px;
+        height: 32px;
         padding: 0 8px;
     }
 }
 @media (max-width: 480px) {
     .dtool-bottom {
-        height: 38px;
+        height: 30px;
         padding: 0 4px;
     }
 }

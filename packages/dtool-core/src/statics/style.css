@@ -6,13 +6,14 @@
     --dtool-font-ui: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
     --dtool-font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
-    --dtool-font-caption: 0.6875rem;
-    --dtool-font-footnote: 0.75rem;
-    --dtool-font-body: 0.875rem;
-    --dtool-font-callout: 0.9375rem;
-    --dtool-font-title: 1.0625rem;
-    --dtool-font-heading: 1.375rem;
-    --dtool-font-display: 1.75rem;
+    --dtool-font-caption: 0.625rem;
+    --dtool-font-footnote: 0.6875rem;
+    --dtool-font-body: 0.75rem;
+    --dtool-font-navigation: 0.8125rem;
+    --dtool-font-callout: 0.8125rem;
+    --dtool-font-title: 0.9375rem;
+    --dtool-font-heading: 1.1875rem;
+    --dtool-font-display: 1.5625rem;
 
     --dtool-space-1: 0.25rem;
     --dtool-space-2: 0.5rem;

@@ -10,7 +10,7 @@ import {
 } from "dtool-config";
 import storageUtools from "./storage";
 import {
-    buildAllFeatureItems,
+    buildLegacyDynamicFeatures,
     buildContentTriggerFeatures,
     FeatureItem,
     getFeatureKeywords,
@@ -195,6 +195,11 @@ const hasManagedFeatures = (features: UtoolsFeatureSnapshot[]): boolean => {
         || isLegacyManagedFeatureCode(feature.code));
 };
 
+const hasLegacyGeneratedKeywords = (features: UtoolsFeatureSnapshot[]): boolean => {
+    return features.some(feature => isCustomizeFeatureCode(feature.code)
+        && getFeatureKeywords(feature.cmds).some(keyword => keyword.startsWith("dtool-")));
+};
+
 const replaceManagedFeatures = (nextFeatures: UtoolsFeatureSnapshot[]): void => {
     replaceDynamicFeatures(
         feature => isCustomizeFeatureCode(feature.code)
@@ -282,7 +287,9 @@ export const runtime = new (class implements PlatformRuntime {
         migrateLegacyFeatures(initialFeatures);
         const configuredMode = readFeatureConfigurationMode();
         if (configuredMode === null) {
-            if (hasManagedFeatures(getDynamicFeatures())) {
+            if (hasLegacyGeneratedKeywords(getDynamicFeatures())) {
+                this.enableSearchFeatures();
+            } else if (hasManagedFeatures(getDynamicFeatures())) {
                 saveFeatureConfigurationMode("custom");
             } else {
                 this.enableSearchFeatures();
@@ -324,23 +331,13 @@ export const runtime = new (class implements PlatformRuntime {
     }
 
     enableSearchFeatures() {
-        const currentFeatures = this.getFeatures();
-        const features = buildAllFeatureItems($t).map(({ feature, cmds }) => ({
-            feature,
-            cmds: [...new Set([...cmds, ...(currentFeatures.get(feature) || [])])],
-        }));
-        replaceManagedFeatures(features.map(item => toCustomizeFeature(item, $t)));
+        replaceManagedFeatures(buildLegacyDynamicFeatures($t));
         saveFeatureConfigurationMode("search");
     }
 
     enableAllFeatures() {
-        const currentFeatures = this.getFeatures();
-        const features = buildAllFeatureItems($t).map(({ feature, cmds }) => ({
-            feature,
-            cmds: [...new Set([...cmds, ...(currentFeatures.get(feature) || [])])],
-        }));
         replaceManagedFeatures([
-            ...features.map(item => toCustomizeFeature(item, $t)),
+            ...buildLegacyDynamicFeatures($t),
             ...buildContentTriggerFeatures($t),
         ]);
         saveFeatureConfigurationMode("all");
@@ -351,7 +348,7 @@ export const runtime = new (class implements PlatformRuntime {
             feature => isCustomizeFeatureCode(feature.code) || isLegacyManagedFeatureCode(feature.code),
             features
                 .filter(({cmds}) => cmds.length > 0)
-                .map(item => toCustomizeFeature(item, $t, {includeGeneratedKeywords: false})),
+                .map(item => toCustomizeFeature(item, $t)),
         );
         saveFeatureConfigurationMode("custom");
     }

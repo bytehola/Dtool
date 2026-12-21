@@ -87,7 +87,7 @@ onUnmounted(() => {
 
 <style scoped>
 .dtool-header {
-    font-size: 14px;
+    font-size: var(--dtool-font-navigation);
     padding: 0 10px;
     height: 33px;
     box-sizing: border-box;
@@ -143,7 +143,7 @@ onUnmounted(() => {
     .dtool-header {
         height: 42px;
         padding: 0 6px;
-        font-size: 13px;
+        font-size: var(--dtool-font-navigation);
     }
 
     /* feature 标签可横向滚动 */
@@ -166,12 +166,12 @@ onUnmounted(() => {
     .dtool-header {
         height: 40px;
         padding: 0 4px;
-        font-size: 12px;
+        font-size: var(--dtool-font-navigation);
     }
 
     .dtool-header-feature-item {
         padding: 0 0.4rem;
-        font-size: 12px;
+        font-size: var(--dtool-font-navigation);
     }
 }
 </style>
